@@ -2,236 +2,293 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>gram casino</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>CrashRoyal</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{
-  --bg: var(--tg-theme-bg-color, #0d0d0d);
-  --bg2: var(--tg-theme-secondary-bg-color, #1a1a1a);
-  --text: var(--tg-theme-text-color, #ffffff);
-  --hint: var(--tg-theme-hint-color, #8e8e93);
-  --accent: #ff7b00; /* Оранжевый */
-  --accent2: #ff3b30; /* Красно-оранжевый градиент */
-  --green: #34c759;
-  --line: rgba(255,255,255,.08);
-  --radius: 16px;
+/* ДИЗАЙН-СИСТЕМА */
+:root {
+  --bg: #191A2D;
+  --card: #242640;
+  --purple: #7258F5;
+  --blue: #397BFF;
+  --gold: #FFC94A;
+  --text: #FFFFFF;
+  --hint: #A6A8C0;
+  --nav-h: 70px;
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
-html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
-.app{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(70px + var(--safe-b))}
-.header{display:flex;align-items:center;justify-content:space-between;padding:16px 20px}
-.user-info{display:flex;align-items:center;gap:12px}
-.avatar{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-size:20px;box-shadow: 0 4px 12px rgba(255,123,0,.3)}
-.name{font-size:16px;font-weight:600}
-.balance-pill{background:var(--bg2);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
-.balance-pill span{color:var(--accent)}
-.content{padding:0 20px;flex:1}
-.page{display:none;animation:fadeIn .2s ease}
-.page.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+body { background: var(--bg); color: var(--text); overflow-x: hidden; height: 100vh; display: flex; flex-direction: column; }
 
-/* Cards */
-.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:16px;position:relative;overflow:hidden}
-.card-ref{background: linear-gradient(135deg, rgba(255,123,0,0.15), rgba(255,59,48,0.15)); border-color: rgba(255,123,0,0.3)}
-.card h3{margin:0 0 8px;font-size:18px;font-weight:700}
-.card p{margin:0;font-size:13px;color:var(--hint);line-height:1.4}
-.btn-main{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;border-radius:12px;padding:14px;font-size:15px;font-weight:700;width:100%;cursor:pointer;transition:.1s;display:flex;justify-content:center;align-items:center;gap:8px;box-shadow: 0 4px 15px rgba(255,123,0,0.2)}
-.btn-main:active{transform:scale(.98);opacity:.9}
-.btn-secondary{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px;font-size:14px;font-weight:600;width:100%;cursor:pointer;transition:.1s}
-.btn-secondary:active{transform:scale(.98)}
+/* СКРОЛЛБАР */
+::-webkit-scrollbar { width: 0; }
 
-/* Games Grid */
-.game-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
-.game-card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:.2s;position:relative;overflow:hidden}
-.game-card:active{transform:scale(.97)}
-.game-card::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.6));pointer-events:none}
-.game-card .icon{width:40px;height:40px;border-radius:10px;background:rgba(255,123,0,.15);display:grid;place-items:center;font-size:20px;z-index:1}
-.game-card .title{font-weight:700;font-size:16px;z-index:1}
-.game-card .desc{font-size:12px;color:var(--hint);z-index:1}
+/* ИНТРО */
+#intro { position: fixed; inset: 0; background: radial-gradient(circle at 50% 40%, #2A2458 0%, var(--bg) 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.4s ease; }
+.crown-wrap { position: relative; margin-bottom: 20px; animation: float 3s ease-in-out infinite; }
+.crown-glow { position: absolute; inset: -20px; background: radial-gradient(circle, rgba(114,88,245,0.4) 0%, transparent 70%); filter: blur(10px); z-index: -1; }
+.crown { font-size: 80px; filter: drop-shadow(0 0 15px rgba(114,88,245,0.6)); }
+.intro-title { font-size: 32px; font-weight: 900; letter-spacing: 1px; background: linear-gradient(90deg, #fff, var(--hint)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+.intro-sub { font-size: 12px; letter-spacing: 3px; color: var(--purple); text-transform: uppercase; font-weight: 700; margin-bottom: 40px; }
+.btn-enter { background: linear-gradient(90deg, var(--purple), var(--blue)); border: none; color: #fff; padding: 16px 40px; border-radius: 20px; font-size: 16px; font-weight: 800; box-shadow: 0 8px 25px rgba(114,88,245,0.4); transition: transform 0.2s; }
+.btn-enter:active { transform: scale(0.95); }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
-/* Game Screens */
-.game-screen{display:none;position:fixed;inset:0;background:var(--bg);z-index:100;flex-direction:column;padding:20px;padding-top:calc(20px + var(--safe-t, 0px))}
-.game-screen.active{display:flex}
-.gs-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.close-btn{background:var(--bg2);border:0;color:var(--text);width:36px;height:36px;border-radius:50%;font-size:18px;display:grid;place-items:center;cursor:pointer}
-.gs-title{font-size:18px;font-weight:700}
+/* ОСНОВНОЙ ИНТЕРФЕЙС */
+#app { display: none; flex-direction: column; height: 100%; opacity: 0; transition: opacity 0.4s ease; }
+#app.active { display: flex; opacity: 1; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: var(--bg); }
+.logo-area { display: flex; align-items: center; gap: 8px; }
+.logo-icon { font-size: 20px; color: var(--purple); }
+.logo-text { font-size: 18px; font-weight: 800; letter-spacing: -0.5px; }
+.balance-area { background: var(--card); padding: 8px 14px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; border: 1px solid rgba(255,255,255,0.05); }
+.balance-area span { color: var(--gold); }
 
-/* Mines */
-.mines-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
-.mine-cell{aspect-ratio:1;background:var(--bg2);border:1px solid var(--line);border-radius:14px;display:grid;place-items:center;font-size:32px;cursor:pointer;transition:.1s}
-.mine-cell:active{transform:scale(.95)}
-.mine-cell.opened{background:rgba(52,199,89,.2);border-color:var(--green)}
-.mine-cell.bomb{background:rgba(255,59,48,.2);border-color:var(--accent2)}
+/* КОНТЕНТ */
+.pages { flex: 1; overflow-y: auto; padding-bottom: calc(var(--nav-h) + var(--safe-b) + 20px); }
+.page { display: none; padding: 0 20px; animation: slideUp 0.3s ease; }
+.page.active { display: block; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-/* Crash */
-.crash-display{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:20px 0}
-.crash-mult{font-size:64px;font-weight:800;color:var(--green);font-variant-numeric:tabular-nums}
-.crash-mult.crashed{color:var(--accent2)}
-.crash-bar{width:100%;height:8px;background:var(--bg2);border-radius:4px;margin-top:20px;overflow:hidden}
-.crash-bar-fill{height:100%;background:var(--green);width:0%;transition:width .1s linear}
+/* LIVE ЛЕНТА */
+.live-feed { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 15px; margin: 0 -20px; padding-left: 20px; padding-right: 20px; }
+.live-item { flex: 0 0 auto; background: var(--card); border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-size: 12px; border: 1px solid rgba(255,255,255,0.03); }
+.live-icon { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; background: rgba(255,255,255,0.1); }
+.live-item .win { color: var(--gold); font-weight: 700; }
 
-/* Bet Controls */
-.bet-controls{background:var(--bg2);border-radius:var(--radius);padding:16px;margin-top:auto}
-.bet-row{display:flex;gap:8px;margin-bottom:12px}
-.bet-input{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font-size:16px;font-weight:600;text-align:center}
-.bet-input:focus{outline:none;border-color:var(--accent)}
-.quick-bets{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.quick-bet{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center;font-size:13px;font-weight:600;cursor:pointer}
-.quick-bet:active{background:var(--line)}
+/* БАННЕР */
+.banner { background: linear-gradient(135deg, #2D2363, #3A2B8A); border-radius: 20px; padding: 20px; position: relative; overflow: hidden; margin-bottom: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+.banner::before { content: ""; position: absolute; right: -20px; top: -20px; width: 120px; height: 120px; background: radial-gradient(circle, rgba(255,201,74,0.3) 0%, transparent 70%); filter: blur(20px); }
+.banner h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; line-height: 1.1; }
+.banner p { font-size: 13px; color: var(--hint); margin-bottom: 16px; }
+.banner-btn { display: inline-block; background: var(--purple); color: #fff; padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 700; }
 
-/* Tab Bar */
-.tab-bar{position:fixed;bottom:0;left:0;right:0;height:calc(60px + var(--safe-b));padding-bottom:var(--safe-b);background:var(--bg2);display:flex;border-top:1px solid var(--line);z-index:50}
-.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--hint);font-size:11px;font-weight:500;cursor:pointer;transition:.2s}
-.tab.active{color:var(--accent)}
-.tab-icon{font-size:20px}
-.toast{position:fixed;bottom:calc(80px + var(--safe-b));left:50%;transform:translateX(-50%) translateY(20px);background:#333;color:#fff;padding:10px 20px;border-radius:20px;font-size:14px;font-weight:600;opacity:0;transition:.2s;z-index:200;pointer-events:none}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* ЗАГОЛОВКИ */
+h3 { font-size: 18px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+
+/* СЕТКА ИГР */
+.game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.game-card { background: var(--card); border-radius: 16px; padding: 16px; aspect-ratio: 1; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid rgba(255,255,255,0.05); position: relative; overflow: hidden; transition: transform 0.1s; }
+.game-card:active { transform: scale(0.96); }
+.game-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.6)); }
+.game-card .icon { font-size: 40px; z-index: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,0.5)); }
+.game-card .info { z-index: 1; }
+.game-card .title { font-size: 15px; font-weight: 700; }
+.game-card .players { font-size: 11px; color: var(--hint); display: flex; align-items: center; gap: 4px; margin-top: 4px; }
+.game-card .players::before { content: "🟢"; font-size: 8px; }
+.game-card.upgrade { background: linear-gradient(135deg, #3A2B8A, #1A1840); }
+.game-card.storm { background: linear-gradient(135deg, #6B2D5C, #2D1A3A); }
+.game-card.duel { background: linear-gradient(135deg, #1B4B6B, #1A2B3A); }
+.game-card.crash { background: linear-gradient(135deg, #8A3A2B, #3A1A1A); }
+
+/* НИЖНЯЯ НАВИГАЦИЯ */
+.nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b); background: rgba(25,26,45,0.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; border-top: 1px solid rgba(255,255,255,0.05); z-index: 100; }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--hint); font-size: 10px; font-weight: 600; transition: color 0.2s; background: none; border: none; }
+.nav-btn .icon { font-size: 22px; }
+.nav-btn.active { color: var(--purple); }
+.nav-btn.active .icon { filter: drop-shadow(0 0 8px rgba(114,88,245,0.5)); }
+
+/* ЭКРАНЫ ИГР (OVERLAY) */
+.game-screen { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; flex-direction: column; padding: 20px; transform: translateY(100%); transition: transform 0.3s ease; }
+.game-screen.active { transform: translateY(0); }
+.gs-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.back-btn { background: var(--card); border: none; color: #fff; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; display: flex; align-items: center; justify-content: center; }
+.gs-title { font-size: 18px; font-weight: 700; }
+.bet-area { margin-top: auto; background: var(--card); padding: 16px; border-radius: 20px; }
+.bet-input { width: 100%; background: var(--bg); border: 1px solid rgba(255,255,255,0.1); padding: 16px; border-radius: 12px; color: #fff; font-size: 18px; font-weight: 700; text-align: center; margin-bottom: 12px; outline: none; }
+.bet-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; }
+.bet-q { background: var(--bg); padding: 10px; border-radius: 10px; text-align: center; font-size: 13px; font-weight: 600; }
+.btn-play { width: 100%; background: linear-gradient(90deg, var(--purple), var(--blue)); color: #fff; border: none; padding: 16px; border-radius: 14px; font-size: 16px; font-weight: 800; box-shadow: 0 8px 20px rgba(114,88,245,0.3); }
+.btn-play:active { transform: scale(0.98); }
+
+/* ИГРА КРАШ */
+.crash-view { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.crash-mult { font-size: 64px; font-weight: 900; color: var(--blue); font-variant-numeric: tabular-nums; }
+.crash-mult.crashed { color: #ff4444; }
+
+/* ИГРА МИНЫ */
+.mines-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+.mine-cell { aspect-ratio: 1; background: var(--card); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 32px; border: 1px solid rgba(255,255,255,0.05); }
+.mine-cell.opened { background: rgba(114,88,245,0.2); border-color: var(--purple); }
+.mine-cell.bomb { background: rgba(255,68,68,0.2); border-color: #ff4444; }
+
+/* TOAST */
+.toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%) translateY(-100px); background: var(--card); padding: 12px 24px; border-radius: 30px; font-size: 14px; font-weight: 700; z-index: 2000; transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 10px 30px rgba(0,0,0,0.5); border: 1px solid var(--purple); }
+.toast.show { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
-<div class="app">
-  <div class="header">
-    <div class="user-info">
-      <div class="avatar">🎰</div>
-      <div class="name" id="userName">Игрок</div>
+
+<!-- INTRO -->
+<div id="intro">
+  <div class="crown-wrap">
+    <div class="crown-glow"></div>
+    <div class="crown">👑</div>
+  </div>
+  <div class="intro-title">CrashRoyal</div>
+  <div class="intro-sub">ТВОЯ ИГРОВАЯ ВСЕЛЕННАЯ</div>
+  <button class="btn-enter" onclick="enterApp()">ВОЙТИ В ИГРУ</button>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="top-bar">
+    <div class="logo-area">
+      <div class="logo-icon">👑</div>
+      <div class="logo-text">CrashRoyal</div>
     </div>
-    <div class="balance-pill"><span id="userBalance">0</span> монет</div>
+    <div class="balance-area">
+      <span id="uiBalance">0</span> монет
+    </div>
   </div>
 
-  <div class="content">
-    <!-- PAGE: GAMES -->
+  <div class="pages">
+    <!-- ИГРЫ -->
     <div class="page active" id="page-games">
-      <!-- Hero / Referral -->
-      <div class="card card-ref">
-        <h3>Пригласи друга</h3>
-        <p>Получи <b>5 000 монет</b> за каждого друга, который зайдёт в игру по твоей ссылке.</p>
-        <button class="btn-main" style="margin-top:12px" onclick="shareRef()">🔗 Пригласить друга</button>
+      <div class="live-feed" id="liveFeed">
+        <div class="live-item"><div class="live-icon">👤</div><div>Игрок<br><span class="win">+500</span></div></div>
+        <div class="live-item"><div class="live-icon">💎</div><div>хлыбан<br><span class="win">+1418</span></div></div>
+        <div class="live-item"><div class="live-icon">🎁</div><div>Fake<br><span class="win">+73</span></div></div>
       </div>
 
-      <h3 style="margin: 20px 0 12px; font-size:18px">Игры</h3>
+      <div class="banner">
+        <h2>НОВЫЙ СЕЗОН</h2>
+        <p>Забирай ежедневные награды и поднимай уровень короны!</p>
+        <div class="banner-btn">Забрать бонус</div>
+      </div>
+
+      <h3>Игры</h3>
       <div class="game-grid">
-        <div class="game-card" onclick="openGame('crash')"><div class="icon">🚀</div><div class="title">Краш</div><div class="desc">множитель растёт</div></div>
-        <div class="game-card" onclick="openGame('mines')"><div class="icon">💣</div><div class="title">Минное</div><div class="desc">9 клеток · 2 мины</div></div>
-        <div class="game-card" onclick="openGame('dice')"><div class="icon">🎲</div><div class="title">Кости</div><div class="desc">больше бота</div></div>
-        <div class="game-card" onclick="openGame('coin')"><div class="icon">🪙</div><div class="title">Монетка</div><div class="desc">орёл/решка</div></div>
-      </div>
-    </div>
-
-    <!-- PAGE: TASKS / BONUSES -->
-    <div class="page" id="page-tasks">
-      <div class="card">
-        <h3>Ежедневный бонус</h3>
-        <p>Забери свои монеты раз в 24 часа.</p>
-        <button class="btn-main" style="margin-top:12px; background:var(--bg); color:var(--text); border:1px solid var(--line); box-shadow:none;" onclick="claimBonus()">Забрать бонус</button>
-      </div>
-      <div class="card">
-        <h3>Задания</h3>
-        <p>Скоро здесь появятся новые способы заработать монеты.</p>
-      </div>
-    </div>
-
-    <!-- PAGE: PROFILE -->
-    <div class="page" id="page-profile">
-      <div class="card" style="text-align:center; padding:30px">
-        <div class="avatar" style="width:80px;height:80px;font-size:40px;margin:0 auto 10px">🎰</div>
-        <div style="font-size:22px;font-weight:800" id="profName">Игрок</div>
-        <div style="color:var(--hint);margin-bottom:20px" id="profUsername">@username</div>
-        <div style="display:flex;gap:20px;width:100%;justify-content:center">
-          <div style="text-align:center"><div style="font-size:20px;font-weight:700" id="profBalance">0</div><div style="font-size:12px;color:var(--hint)">баланс</div></div>
-          <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--green)" id="profWins">0</div><div style="font-size:12px;color:var(--hint)">побед</div></div>
-          <div style="text-align:center"><div style="font-size:20px;font-weight:700;color:var(--accent2)" id="profLosses">0</div><div style="font-size:12px;color:var(--hint)">поражений</div></div>
+        <div class="game-card crash" onclick="openGame('crash')">
+          <div class="icon">🚀</div>
+          <div class="info"><div class="title">Crash Arena</div><div class="players">2030 играют</div></div>
+        </div>
+        <div class="game-card upgrade" onclick="openGame('mines')">
+          <div class="icon">💣</div>
+          <div class="info"><div class="title">Mines</div><div class="players">504 играют</div></div>
+        </div>
+        <div class="game-card storm" onclick="openGame('dice')">
+          <div class="icon">🎲</div>
+          <div class="info"><div class="title">Кости</div><div class="players">178 играют</div></div>
+        </div>
+        <div class="game-card duel" onclick="openGame('coin')">
+          <div class="icon">🪙</div>
+          <div class="info"><div class="title">Монетка</div><div class="players">22 играют</div></div>
         </div>
       </div>
     </div>
-  </div>
-</div>
 
-<!-- TAB BAR -->
-<div class="tab-bar">
-  <div class="tab active" onclick="switchTab('games', this)"><div class="tab-icon">🎮</div>Игры</div>
-  <div class="tab" onclick="switchTab('tasks', this)"><div class="tab-icon">🎁</div>Бонусы</div>
-  <div class="tab" onclick="switchTab('profile', this)"><div class="tab-icon">👤</div>Профиль</div>
-</div>
-
-<!-- GAME SCREENS (как в прошлой версии) -->
-<div class="game-screen" id="screen-mines">
-  <div class="gs-header"><button class="close-btn" onclick="closeGame('mines')">✕</button><div class="gs-title">Минное поле</div><div style="width:36px"></div></div>
-  <div style="text-align:center;margin-bottom:20px"><span style="font-size:24px;font-weight:800;color:var(--accent)" id="minesMult">1.0x</span></div>
-  <div class="mines-grid" id="minesGrid"></div>
-  <div class="bet-controls">
-    <div class="bet-row"><input type="number" class="bet-input" id="minesBet" value="100"></div>
-    <div class="quick-bets" style="margin-bottom:12px">
-      <div class="quick-bet" onclick="setBet('mines',100)">100</div><div class="quick-bet" onclick="setBet('mines',500)">500</div><div class="quick-bet" onclick="setBet('mines',1000)">1K</div><div class="quick-bet" onclick="setBet('mines',5000)">5K</div>
+    <!-- КЕЙСЫ -->
+    <div class="page" id="page-cases">
+      <div class="banner" style="background: linear-gradient(135deg, #1B4B6B, #2D1A3A);">
+        <h2>ROYAL CASE</h2>
+        <p>Собери коллекцию эксклюзивных предметов.</p>
+        <div class="banner-btn" style="background: var(--blue);">Открыть кейс</div>
+      </div>
+      <h3>Бесплатные</h3>
+      <div class="game-card" style="aspect-ratio: auto; flex-direction: row; align-items: center; gap: 16px;">
+        <div class="icon">💎</div>
+        <div class="info" style="flex: 1;"><div class="title">NFT-кейс</div><div class="players">Подарок ждет</div></div>
+        <div class="banner-btn" style="background: var(--purple);">Забрать</div>
+      </div>
     </div>
-    <button class="btn-main" id="minesAction" onclick="minesAction()">Играть</button>
+
+    <!-- ЗАДАНИЯ -->
+    <div class="page" id="page-tasks">
+      <h3>Задания</h3>
+      <div class="game-card" style="aspect-ratio: auto; flex-direction: row; align-items: center; gap: 16px; margin-bottom: 10px;">
+        <div class="icon">🚀</div>
+        <div class="info" style="flex: 1;"><div class="title">Первый запуск</div><div class="players">Сыграйте 1 игру</div></div>
+        <div class="win" style="color: var(--gold); font-weight: 700;">+500</div>
+      </div>
+      <div class="game-card" style="aspect-ratio: auto; flex-direction: row; align-items: center; gap: 16px;">
+        <div class="icon">🎁</div>
+        <div class="info" style="flex: 1;"><div class="title">Ежедневный вход</div><div class="players">Зайдите завтра</div></div>
+        <div class="win" style="color: var(--gold); font-weight: 700;">+1000</div>
+      </div>
+    </div>
+
+    <!-- БОНУСЫ -->
+    <div class="page" id="page-bonuses">
+      <h3>Бонусы</h3>
+      <div class="banner" style="background: linear-gradient(135deg, #3A2B8A, #1A1840);">
+        <h2>Пригласи друга</h2>
+        <p>Получи 5000 монет за каждого друга.</p>
+        <div class="banner-btn" id="refBtn">Пригласить</div>
+      </div>
+      <div class="game-card" style="aspect-ratio: auto; flex-direction: row; align-items: center; gap: 16px;">
+        <div class="icon">🎁</div>
+        <div class="info" style="flex: 1;"><div class="title">Ежедневный бонус</div><div class="players">Раз в 24 часа</div></div>
+        <div class="banner-btn" onclick="claimBonus()">Забрать</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div class="nav-bar">
+    <button class="nav-btn active" onclick="switchTab('games', this)"><div class="icon">🎮</div>Игры</button>
+    <button class="nav-btn" onclick="switchTab('cases', this)"><div class="icon">📦</div>Кейсы</button>
+    <button class="nav-btn" onclick="switchTab('tasks', this)"><div class="icon">📋</div>Задания</button>
+    <button class="nav-btn" onclick="switchTab('bonuses', this)"><div class="icon">🎁</div>Бонусы</button>
   </div>
 </div>
 
+<!-- GAME SCREENS -->
 <div class="game-screen" id="screen-crash">
-  <div class="gs-header"><button class="close-btn" onclick="closeGame('crash')">✕</button><div class="gs-title">Краш</div><div style="width:36px"></div></div>
-  <div class="crash-display">
-    <div class="crash-mult" id="crashMult">1.00x</div>
-    <div class="crash-bar"><div class="crash-bar-fill" id="crashBar"></div></div>
+  <div class="gs-header"><button class="back-btn" onclick="closeGame('crash')">←</button><div class="gs-title">Crash Arena</div><div style="width:40px"></div></div>
+  <div class="crash-view"><div class="crash-mult" id="crashMult">1.00x</div></div>
+  <div class="bet-area">
+    <input type="number" class="bet-input" id="crashBet" value="100">
+    <div class="bet-quick"><div class="bet-q" onclick="setBet('crash',100)">100</div><div class="bet-q" onclick="setBet('crash',500)">500</div><div class="bet-q" onclick="setBet('crash',1000)">1K</div><div class="bet-q" onclick="setBet('crash',5000)">5K</div></div>
+    <button class="btn-play" id="crashBtn" onclick="crashAction()">Играть</button>
   </div>
-  <div class="bet-controls">
-    <div class="bet-row"><input type="number" class="bet-input" id="crashBet" value="100"></div>
-    <div class="quick-bets" style="margin-bottom:12px">
-      <div class="quick-bet" onclick="setBet('crash',100)">100</div><div class="quick-bet" onclick="setBet('crash',500)">500</div><div class="quick-bet" onclick="setBet('crash',1000)">1K</div><div class="quick-bet" onclick="setBet('crash',5000)">5K</div>
-    </div>
-    <button class="btn-main" id="crashAction" onclick="crashAction()">Играть</button>
+</div>
+
+<div class="game-screen" id="screen-mines">
+  <div class="gs-header"><button class="back-btn" onclick="closeGame('mines')">←</button><div class="gs-title">Mines</div><div style="width:40px"></div></div>
+  <div style="text-align:center; font-size:24px; font-weight:800; color:var(--purple); margin-top:20px;" id="minesMult">1.0x</div>
+  <div class="mines-grid" id="minesGrid"></div>
+  <div class="bet-area">
+    <input type="number" class="bet-input" id="minesBet" value="100">
+    <div class="bet-quick"><div class="bet-q" onclick="setBet('mines',100)">100</div><div class="bet-q" onclick="setBet('mines',500)">500</div><div class="bet-q" onclick="setBet('mines',1000)">1K</div><div class="bet-q" onclick="setBet('mines',5000)">5K</div></div>
+    <button class="btn-play" id="minesBtn" onclick="minesAction()">Играть</button>
   </div>
 </div>
 
 <div class="game-screen" id="screen-dice">
-  <div class="gs-header"><button class="close-btn" onclick="closeGame('dice')">✕</button><div class="gs-title">Кости</div><div style="width:36px"></div></div>
-  <div class="crash-display">
-    <div style="display:flex;gap:40px;font-size:80px" id="diceDisplay">🎲 🎲</div>
-    <div style="margin-top:20px;font-size:20px;font-weight:700" id="diceResult"></div>
-  </div>
-  <div class="bet-controls">
-    <div class="bet-row"><input type="number" class="bet-input" id="diceBet" value="100"></div>
-    <div class="quick-bets" style="margin-bottom:12px">
-      <div class="quick-bet" onclick="setBet('dice',100)">100</div><div class="quick-bet" onclick="setBet('dice',500)">500</div><div class="quick-bet" onclick="setBet('dice',1000)">1K</div><div class="quick-bet" onclick="setBet('dice',5000)">5K</div>
-    </div>
-    <button class="btn-main" id="diceAction" onclick="diceAction()">Бросить</button>
+  <div class="gs-header"><button class="back-btn" onclick="closeGame('dice')">←</button><div class="gs-title">Кости</div><div style="width:40px"></div></div>
+  <div class="crash-view"><div style="font-size:80px;" id="diceDisplay">🎲 🎲</div><div style="margin-top:20px; font-size:20px; font-weight:800;" id="diceRes"></div></div>
+  <div class="bet-area">
+    <input type="number" class="bet-input" id="diceBet" value="100">
+    <div class="bet-quick"><div class="bet-q" onclick="setBet('dice',100)">100</div><div class="bet-q" onclick="setBet('dice',500)">500</div><div class="bet-q" onclick="setBet('dice',1000)">1K</div><div class="bet-q" onclick="setBet('dice',5000)">5K</div></div>
+    <button class="btn-play" onclick="diceAction()">Бросить</button>
   </div>
 </div>
 
 <div class="game-screen" id="screen-coin">
-  <div class="gs-header"><button class="close-btn" onclick="closeGame('coin')">✕</button><div class="gs-title">Монетка</div><div style="width:36px"></div></div>
-  <div class="crash-display">
-    <div style="font-size:100px" id="coinDisplay">🪙</div>
-    <div style="margin-top:20px;font-size:20px;font-weight:700" id="coinResult"></div>
-  </div>
-  <div class="bet-controls">
-    <div class="bet-row"><input type="number" class="bet-input" id="coinBet" value="100"></div>
-    <div class="quick-bets" style="margin-bottom:12px">
-      <div class="quick-bet" onclick="setBet('coin',100)">100</div><div class="quick-bet" onclick="setBet('coin',500)">500</div><div class="quick-bet" onclick="setBet('coin',1000)">1K</div><div class="quick-bet" onclick="setBet('coin',5000)">5K</div>
-    </div>
-    <button class="btn-main" id="coinAction" onclick="coinAction()">Подбросить</button>
+  <div class="gs-header"><button class="back-btn" onclick="closeGame('coin')">←</button><div class="gs-title">Монетка</div><div style="width:40px"></div></div>
+  <div class="crash-view"><div style="font-size:100px;" id="coinDisplay">🪙</div><div style="margin-top:20px; font-size:20px; font-weight:800;" id="coinRes"></div></div>
+  <div class="bet-area">
+    <input type="number" class="bet-input" id="coinBet" value="100">
+    <div class="bet-quick"><div class="bet-q" onclick="setBet('coin',100)">100</div><div class="bet-q" onclick="setBet('coin',500)">500</div><div class="bet-q" onclick="setBet('coin',1000)">1K</div><div class="bet-q" onclick="setBet('coin',5000)">5K</div></div>
+    <button class="btn-play" onclick="coinAction()">Подбросить</button>
   </div>
 </div>
 
 <div class="toast" id="toast"></div>
 
 <script>
-// ВСТАВЬ СЮДА СВОЮ ССЫЛКУ НА API (БЕЗ СЛЭША НА КОНЦЕ)
-const API_BASE = "https://d40ff2996f8f.app.lhr.life"; 
-
+const API_BASE = "https://d40ff2996f8f.app.lhr.life"; // Твоя ссылка API
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 let state = { balance: 0, wins: 0, losses: 0, name: "Игрок" };
-let currentGame = null;
 let gameInterval = null;
-let minesState = { active: false, mines: [], opened: [] };
-
-function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+let crashMult = 1.0; let crashPoint = 1.0; let isCrashed = true;
 
 async function apiFetch(endpoint, data = null) {
-  if (!tg || !tg.initData) return null; 
+  if (!tg || !tg.initData) return null;
   const url = `${API_BASE}${endpoint}?initData=${encodeURIComponent(tg.initData)}`;
   const options = data ? { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) } : {};
   try {
@@ -239,283 +296,160 @@ async function apiFetch(endpoint, data = null) {
     const json = await res.json();
     if (json.error) { showToast(json.error); return null; }
     return json;
-  } catch (e) {
-    showToast("Ошибка сети");
-    return null;
-  }
+  } catch (e) { showToast("Ошибка сети. Проверь туннель."); return null; }
 }
 
-async function loadProfile() {
-  if (!API_BASE || API_BASE.includes("ВСТАВЬ")) {
-    state = { name: "Тест", balance: 10000, wins: 0, losses: 0 };
-  } else {
-    const data = await apiFetch("/api/profile");
-    if (data) state = data;
-  }
-  updateUI();
-}
-
+function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 function updateUI() {
-  document.getElementById("userName").textContent = state.name;
-  document.getElementById("userBalance").textContent = fmt(state.balance);
-  document.getElementById("profName").textContent = state.name;
-  document.getElementById("profBalance").textContent = fmt(state.balance);
-  document.getElementById("profWins").textContent = state.wins;
-  document.getElementById("profLosses").textContent = state.losses;
+  document.getElementById("uiBalance").textContent = fmt(state.balance);
 }
-
 function showToast(msg) {
   const t = document.getElementById("toast");
-  t.textContent = msg;
-  t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2000);
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
 }
-
-function switchTab(tab, el) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+function enterApp() {
+  if (tg) tg.HapticFeedback.impactOccurred('medium');
+  const intro = document.getElementById("intro");
+  const app = document.getElementById("app");
+  intro.style.opacity = "0";
+  setTimeout(() => { intro.style.display = "none"; app.classList.add("active"); loadProfile(); }, 400);
+}
+function switchTab(tab, btn) {
+  if (tg) tg.HapticFeedback.impactOccurred('light');
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-  el.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   document.getElementById(`page-${tab}`).classList.add('active');
-  if (tg) tg.HapticFeedback.impactOccurred('light');
+  btn.classList.add('active');
 }
-
 function openGame(game) {
-  currentGame = game;
-  document.getElementById(`screen-${game}`).classList.add('active');
   if (tg) tg.HapticFeedback.impactOccurred('light');
-  if(game === 'mines') resetMines();
+  document.getElementById(`screen-${game}`).classList.add('active');
+  if (game === 'mines') resetMinesUI();
 }
-
 function closeGame(game) {
   document.getElementById(`screen-${game}`).classList.remove('active');
   if (gameInterval) clearInterval(gameInterval);
 }
+function setBet(g, v) { document.getElementById(`${g}Bet`).value = v; if(tg) tg.HapticFeedback.impactOccurred('light'); }
 
-function setBet(game, amount) {
-  document.getElementById(`${game}Bet`).value = amount;
-  if (tg) tg.HapticFeedback.impactOccurred('light');
+async function loadProfile() {
+  if (!API_BASE || API_BASE.includes("ВСТАВЬ")) { state = { name: "Тест", balance: 10000, wins: 0, losses: 0 }; updateUI(); return; }
+  const res = await apiFetch("/api/profile");
+  if (res) { state = res; updateUI(); }
 }
 
 async function claimBonus() {
   if (tg) tg.HapticFeedback.impactOccurred('medium');
   const res = await apiFetch("/api/bonus", {});
-  if (res) {
-    state.balance = res.balance;
-    updateUI();
-    showToast(`+${fmt(res.amount)} монет!`);
-  }
+  if (res) { state.balance = res.balance; updateUI(); showToast(`🎁 +${fmt(res.amount)} монет!`); }
 }
-
-async function shareRef() {
-  if (tg) tg.HapticFeedback.impactOccurred('medium');
-  const refLink = `https://t.me/CrashRoyalBot?start=ref_${tg.initDataUnsafe.user.id}`;
-  const text = "Залетай в казино, тут дают бонусы!";
-  const url = `https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent(text)}`;
-  tg.openTelegramLink(url);
-}
-
-// --- MINES ---
-function resetMines() {
-  minesState = { active: false, mines: [], opened: [] };
-  const grid = document.getElementById("minesGrid");
-  grid.innerHTML = "";
-  for (let i=0; i<9; i++) {
-    const cell = document.createElement("div");
-    cell.className = "mine-cell";
-    cell.onclick = () => clickMine(i);
-    grid.appendChild(cell);
-  }
-  document.getElementById("minesAction").textContent = "Играть";
-  document.getElementById("minesAction").onclick = startMines;
-  document.getElementById("minesMult").textContent = "1.0x";
-}
-
-async function startMines() {
-  const bet = parseInt(document.getElementById("minesBet").value);
-  if (bet < 100) return showToast("Мин. ставка 100");
-  if (tg) tg.HapticFeedback.impactOccurred('light');
-  
-  const res = await apiFetch("/api/start_mines", { bet });
-  if (!res) return;
-  
-  state.balance = res.balance;
-  updateUI();
-  minesState = { active: true, opened: [], mines: [] };
-  document.getElementById("minesAction").textContent = "Забрать";
-  document.getElementById("minesAction").onclick = cashoutMines;
-  
-  document.querySelectorAll('.mine-cell').forEach(c => { c.className = 'mine-cell'; c.textContent = ''; });
-}
-
-async function clickMine(index) {
-  if (!minesState.active || minesState.opened.includes(index)) return;
-  if (tg) tg.HapticFeedback.impactOccurred('light');
-  
-  const res = await apiFetch("/api/click_mine", { index });
-  if (!res) return;
-  
-  minesState.opened.push(index);
-  const cell = document.getElementById("minesGrid").children[index];
-  
-  if (res.is_mine) {
-    cell.className = "mine-cell bomb";
-    cell.textContent = "💥";
-    minesState.active = false;
-    document.getElementById("minesAction").textContent = "Играть";
-    document.getElementById("minesAction").onclick = startMines;
-    
-    res.mines.forEach(m => {
-      const c = document.getElementById("minesGrid").children[m];
-      if (!minesState.opened.includes(m)) { c.className = "mine-cell bomb"; c.textContent = "💣"; }
-    });
-    
-    state.balance = res.balance;
-    updateUI();
-    showToast("Бум! Ты проиграл.");
-    if (tg) tg.HapticFeedback.notificationOccurred('error');
-  } else {
-    cell.className = "mine-cell opened";
-    cell.textContent = "💎";
-    document.getElementById("minesMult").textContent = res.mult + "x";
-  }
-}
-
-async function cashoutMines() {
-  if (!minesState.active) return;
-  if (tg) tg.HapticFeedback.impactOccurred('medium');
-  
-  const res = await apiFetch("/api/cashout_mines", {});
-  if (res) {
-    state.balance = res.balance;
-    updateUI();
-    showToast(`+${fmt(res.win)} монет!`);
-    resetMines();
-  }
-}
-
-// --- CRASH ---
-let crashTimer = null;
-let currentMult = 1.0;
-let crashPoint = 1.0;
-let isCrashed = false;
 
 async function crashAction() {
   if (isCrashed) {
-    // Start
-    const bet = parseInt(document.getElementById("crashBet").value);
+    const bet = parseInt(document.getElementById('crashBet').value);
     if (bet < 100) return showToast("Мин. ставка 100");
-    if (tg) tg.HapticFeedback.impactOccurred('light');
-    
     const res = await apiFetch("/api/start_crash", { bet });
     if (!res) return;
-    
-    state.balance = res.balance;
-    updateUI();
-    
-    currentMult = 1.0;
-    crashPoint = res.crash_point;
-    isCrashed = false;
-    
-    document.getElementById("crashAction").textContent = "Забрать";
-    document.getElementById("crashMult").className = "crash-mult";
-    document.getElementById("crashBar").style.background = "var(--green)";
-    document.getElementById("crashBar").style.width = "0%";
-    
-    if (crashTimer) clearInterval(crashTimer);
-    crashTimer = setInterval(() => {
+    state.balance = res.balance; updateUI();
+    crashPoint = res.crash_point; crashMult = 1.0; isCrashed = false;
+    document.getElementById('crashBtn').textContent = "Забрать";
+    document.getElementById('crashMult').className = "crash-mult";
+    if (gameInterval) clearInterval(gameInterval);
+    gameInterval = setInterval(() => {
       if (isCrashed) return;
-      currentMult += 0.05;
-      if (currentMult >= crashPoint) {
-        currentMult = crashPoint;
-        crash();
-      } else {
-        document.getElementById("crashMult").textContent = currentMult.toFixed(2) + "x";
-        document.getElementById("crashBar").style.width = Math.min(100, (currentMult-1)*10) + "%";
-      }
+      crashMult += 0.05;
+      if (crashMult >= crashPoint) { crashMult = crashPoint; crashFail(); }
+      else document.getElementById('crashMult').textContent = crashMult.toFixed(2) + "x";
     }, 100);
   } else {
-    // Cashout
-    isCrashed = true;
-    clearInterval(crashTimer);
-    if (tg) tg.HapticFeedback.impactOccurred('medium');
-    const res = await apiFetch("/api/cashout_crash", { mult: currentMult });
+    isCrashed = true; clearInterval(gameInterval);
+    const res = await apiFetch("/api/cashout_crash", { mult: crashMult });
     if (res) {
-      state.balance = res.balance;
-      updateUI();
-      showToast(`+${fmt(res.win)} монет!`);
-      document.getElementById("crashMult").textContent = "Забрано на " + currentMult.toFixed(2) + "x";
-      document.getElementById("crashAction").textContent = "Играть";
-      isCrashed = true;
+      state.balance = res.balance; updateUI();
+      showToast(`💰 +${fmt(res.win)} монет!`);
+      document.getElementById('crashBtn').textContent = "Играть";
+      document.getElementById('crashMult').textContent = "Забрано на " + crashMult.toFixed(2) + "x";
     }
   }
 }
-
-function crash() {
-  isCrashed = true;
-  clearInterval(crashTimer);
-  document.getElementById("crashMult").textContent = "КРАШ " + crashPoint.toFixed(2) + "x";
-  document.getElementById("crashMult").className = "crash-mult crashed";
-  document.getElementById("crashBar").style.background = "var(--accent2)";
-  document.getElementById("crashAction").textContent = "Играть";
+function crashFail() {
+  isCrashed = true; clearInterval(gameInterval);
+  document.getElementById('crashMult').textContent = "КРАШ " + crashPoint.toFixed(2) + "x";
+  document.getElementById('crashMult').className = "crash-mult crashed";
+  document.getElementById('crashBtn').textContent = "Играть";
   if (tg) tg.HapticFeedback.notificationOccurred('error');
-  showToast("Краш! Ты проиграл.");
+  showToast("💥 Краш! Ты проиграл.");
 }
 
-// --- DICE ---
-async function diceAction() {
-  const bet = parseInt(document.getElementById("diceBet").value);
+function resetMinesUI() {
+  const grid = document.getElementById('minesGrid'); grid.innerHTML = "";
+  for (let i=0; i<9; i++) {
+    const cell = document.createElement('div'); cell.className = "mine-cell"; cell.onclick = () => clickMine(i); grid.appendChild(cell);
+  }
+  document.getElementById('minesBtn').textContent = "Играть";
+  document.getElementById('minesBtn').onclick = startMines;
+  document.getElementById('minesMult').textContent = "1.0x";
+}
+async function startMines() {
+  const bet = parseInt(document.getElementById('minesBet').value);
   if (bet < 100) return showToast("Мин. ставка 100");
-  if (tg) tg.HapticFeedback.impactOccurred('light');
-  
+  const res = await apiFetch("/api/start_mines", { bet });
+  if (!res) return;
+  state.balance = res.balance; updateUI();
+  document.getElementById('minesBtn').textContent = "Забрать";
+  document.getElementById('minesBtn').onclick = cashoutMines;
+  document.querySelectorAll('.mine-cell').forEach(c => { c.className = "mine-cell"; c.textContent = ""; });
+}
+async function clickMine(i) {
+  const res = await apiFetch("/api/click_mine", { index: i });
+  if (!res) return;
+  const cell = document.getElementById('minesGrid').children[i];
+  if (res.is_mine) {
+    cell.className = "mine-cell bomb"; cell.textContent = "💥";
+    res.mines.forEach(m => { const c = document.getElementById('minesGrid').children[m]; c.className = "mine-cell bomb"; c.textContent = "💣"; });
+    state.balance = res.balance; updateUI();
+    document.getElementById('minesBtn').textContent = "Играть"; document.getElementById('minesBtn').onclick = startMines;
+    showToast("💥 Бум! Ты проиграл.");
+  } else {
+    cell.className = "mine-cell opened"; cell.textContent = "💎";
+    document.getElementById('minesMult').textContent = res.mult + "x";
+  }
+}
+async function cashoutMines() {
+  const res = await apiFetch("/api/cashout_mines", {});
+  if (res) { state.balance = res.balance; updateUI(); showToast(`💰 +${fmt(res.win)} монет!`); resetMinesUI(); }
+}
+
+async function diceAction() {
+  const bet = parseInt(document.getElementById('diceBet').value);
   const res = await apiFetch("/api/play_dice", { bet });
   if (!res) return;
-  
-  state.balance = res.balance;
-  updateUI();
-  
+  state.balance = res.balance; updateUI();
   const faces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
-  document.getElementById("diceDisplay").innerHTML = `<span>${faces[res.you-1]}</span> <span>${faces[res.bot-1]}</span>`;
-  
-  if (res.win) {
-    document.getElementById("diceResult").textContent = "Победа! +" + fmt(res.win_amount);
-    document.getElementById("diceResult").style.color = "var(--green)";
-    showToast("Победа!");
-  } else if (res.tie) {
-    document.getElementById("diceResult").textContent = "Ничья";
-    document.getElementById("diceResult").style.color = "var(--hint)";
-    showToast("Ничья");
-  } else {
-    document.getElementById("diceResult").textContent = "Проигрыш";
-    document.getElementById("diceResult").style.color = "var(--accent2)";
-    showToast("Проигрыш");
-  }
+  document.getElementById('diceDisplay').innerHTML = `<span>${faces[res.you-1]}</span> <span>${faces[res.bot-1]}</span>`;
+  const el = document.getElementById('diceRes');
+  if (res.win) { el.textContent = "Победа! +" + fmt(res.win_amount); el.style.color = "var(--gold)"; }
+  else if (res.tie) { el.textContent = "Ничья"; el.style.color = "var(--hint)"; }
+  else { el.textContent = "Проигрыш"; el.style.color = "#ff4444"; }
 }
 
-// --- COIN ---
 async function coinAction() {
-  const bet = parseInt(document.getElementById("coinBet").value);
-  if (bet < 100) return showToast("Мин. ставка 100");
-  if (tg) tg.HapticFeedback.impactOccurred('light');
-  
+  const bet = parseInt(document.getElementById('coinBet').value);
   const res = await apiFetch("/api/play_coin", { bet });
   if (!res) return;
-  
-  state.balance = res.balance;
-  updateUI();
-  
-  document.getElementById("coinDisplay").textContent = res.win ? "🦅" : "🪙";
-  if (res.win) {
-    document.getElementById("coinResult").textContent = "Орёл! Победа";
-    document.getElementById("coinResult").style.color = "var(--green)";
-    showToast("Победа!");
-  } else {
-    document.getElementById("coinResult").textContent = "Решка. Проигрыш";
-    document.getElementById("coinResult").style.color = "var(--accent2)";
-    showToast("Проигрыш");
-  }
+  state.balance = res.balance; updateUI();
+  document.getElementById('coinDisplay').textContent = res.win ? "🦅" : "🪙";
+  const el = document.getElementById('coinRes');
+  if (res.win) { el.textContent = "Орёл! Победа"; el.style.color = "var(--gold)"; }
+  else { el.textContent = "Решка. Проигрыш"; el.style.color = "#ff4444"; }
 }
 
-loadProfile();
+document.getElementById('refBtn').onclick = () => {
+  if (!tg) return;
+  const refLink = `https://t.me/CrashRoyalBot?start=ref_${tg.initDataUnsafe.user.id}`;
+  tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(refLink)}&text=${encodeURIComponent("Залетай в CrashRoyal!")}`);
+};
 </script>
 </body>
 </html>
