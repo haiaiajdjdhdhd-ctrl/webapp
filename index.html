@@ -3,20 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>CrashRoyal</title>
+    <title>Gift Run</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
-        /* --- ПЕРЕМЕННЫЕ И БАЗА --- */
         :root {
-            --bg-base: #1A1D2E;
-            --bg-card: #242840;
+            --bg-base: #15171E;
+            --bg-card: #1C1F2B;
+            --bg-card-light: #232736;
+            --text-main: #FFFFFF;
             --text-muted: #8E92A3;
-            --accent-green: #22C55E;
-            --accent-gold: #FFC94D;
-            --grad: linear-gradient(135deg, #5B6CF6, #7C5CE6);
-            --border: rgba(255,255,255,0.08);
+            --lime: #A4E52C; /* Тот самый лаймовый цвет */
+            --lime-dark: #7DB81A;
+            --blue: #5B6CF6;
+            --border: rgba(255, 255, 255, 0.06);
+            --red: #F25C54;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -25,7 +27,7 @@
             height: 100%;
             font-family: 'Inter', sans-serif;
             background: var(--bg-base);
-            color: #fff;
+            color: var(--text-main);
             overflow: hidden;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
@@ -39,478 +41,141 @@
             flex-direction: column;
         }
 
-        /* --- СБРОС СТИЛЕЙ КНОПОК (чтобы не были белыми) --- */
-        button {
-            border: 0; background: none; color: inherit; 
-            font-family: inherit; cursor: pointer; outline: none;
-        }
+        button { border: 0; background: none; color: inherit; font-family: inherit; cursor: pointer; outline: none; }
         input { border: 0; background: none; outline: 0; color: inherit; font-family: inherit; }
 
-        /* --- УТИЛИТЫ И СЕТКА --- */
-        .grid { display: grid; }
-        .grid-cols-2 { grid-template-columns: 1fr 1fr; }
-        .fixed { position: fixed; }
-        .flex { display: flex; }
-        .flex-col { flex-direction: column; }
-        .flex-1 { flex: 1; }
-        .flex-none { flex: none; }
-        .items-center { align-items: center; }
-        .justify-between { justify-content: space-between; }
-        .justify-center { justify-content: center; }
-        .justify-around { justify-content: space-around; }
-        .gap-2 { gap: 8px; }
-        .gap-3 { gap: 12px; }
-        .gap-4 { gap: 16px; }
-        .p-4 { padding: 16px; }
-        .p-6 { padding: 24px; }
-        .px-4 { padding-left: 16px; padding-right: 16px; }
-        .py-2 { padding-top: 8px; padding-bottom: 8px; }
-        .py-4 { padding-top: 16px; padding-bottom: 16px; }
-        .pb-2 { padding-bottom: 8px; }
-        .pt-4 { padding-top: 16px; }
-        .mb-2 { margin-bottom: 8px; }
-        .mb-4 { margin-bottom: 16px; }
-        .mb-6 { margin-bottom: 24px; }
-        .mt-4 { margin-top: 16px; }
-        .mt-8 { margin-top: 32px; }
-        .w-full { width: 100%; }
-        .w-8 { width: 32px; }
-        .w-10 { width: 40px; }
-        .w-16 { width: 64px; }
-        .w-20 { width: 80px; }
-        .h-8 { height: 32px; }
-        .h-10 { height: 40px; }
-        .h-16 { height: 64px; }
-        .h-20 { height: 80px; }
-        .rounded-full { border-radius: 9999px; }
-        .rounded-xl { border-radius: 12px; }
-        .rounded-2xl { border-radius: 22px; }
-        .rounded-t-3xl { border-top-left-radius: 24px; border-top-right-radius: 24px; }
-        .text-xs { font-size: 12px; }
-        .text-sm { font-size: 14px; }
-        .text-lg { font-size: 18px; }
-        .text-xl { font-size: 20px; }
-        .text-2xl { font-size: 24px; }
-        .text-5xl { font-size: 48px; }
-        .font-bold { font-weight: 700; }
-        .font-black { font-weight: 900; }
-        .text-center { text-align: center; }
-        .text-right { text-align: right; }
-        .text-green-500 { color: #22C55E; }
-        .text-red-500 { color: #ef4444; }
+        /* --- УТИЛИТЫ --- */
+        .flex { display: flex; } .flex-col { flex-direction: column; } .flex-1 { flex: 1; } .flex-none { flex: none; }
+        .items-center { align-items: center; } .justify-between { justify-content: space-between; } .justify-center { justify-content: center; }
+        .gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
+        .p-2 { padding: 8px; } .p-3 { padding: 12px; } .p-4 { padding: 16px; } .p-5 { padding: 20px; }
+        .px-4 { padding-left: 16px; padding-right: 16px; } .py-2 { padding-top: 8px; padding-bottom: 8px; }
+        .py-3 { padding-top: 12px; padding-bottom: 12px; } .py-4 { padding-top: 16px; padding-bottom: 16px; }
+        .pb-24 { padding-bottom: 96px; }
+        .mb-2 { margin-bottom: 8px; } .mb-4 { margin-bottom: 16px; } .mb-6 { margin-bottom: 24px; }
+        .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; }
+        .w-full { width: 100%; } .w-8 { width: 32px; } .w-10 { width: 40px; } .w-12 { width: 48px; }
+        .h-8 { height: 32px; } .h-10 { height: 40px; } .h-12 { height: 48px; }
+        .rounded-full { border-radius: 9999px; } .rounded-xl { border-radius: 12px; } .rounded-2xl { border-radius: 20px; }
+        .text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; }
+        .text-lg { font-size: 18px; } .text-xl { font-size: 20px; } .text-2xl { font-size: 24px; }
+        .text-4xl { font-size: 36px; } .text-5xl { font-size: 48px; }
+        .font-bold { font-weight: 700; } .font-black { font-weight: 900; }
+        .text-center { text-align: center; } .text-right { text-align: right; }
+        .text-white { color: #fff; } .text-black { color: #000; }
+        .text-lime { color: var(--lime); } .text-muted { color: var(--text-muted); }
+        .bg-card { background: var(--bg-card); } .bg-base { background: var(--bg-base); }
+        .bg-lime { background: var(--lime); } .bg-blue { background: var(--blue); }
         .border { border: 1px solid var(--border); }
-        .border-t { border-top: 1px solid var(--border); }
-        .border-b { border-bottom: 1px solid var(--border); }
         .hidden { display: none !important; }
-        .relative { position: relative; }
-        .absolute { position: absolute; }
+        .relative { position: relative; } .absolute { position: absolute; }
         .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
-        .z-10 { z-index: 10; }
-        .z-20 { z-index: 20; }
-        .z-30 { z-index: 30; }
-        .z-50 { z-index: 50; }
-        .overflow-hidden { overflow: hidden; }
-        .overflow-y-auto { overflow-y: auto; }
-        .object-cover { object-fit: cover; }
+        .z-10 { z-index: 10; } .z-20 { z-index: 20; } .z-30 { z-index: 30; } .z-50 { z-index: 50; }
+        .overflow-hidden { overflow: hidden; } .overflow-y-auto { overflow-y: auto; }
         .num { font-variant-numeric: tabular-nums; }
         .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
-
-        /* --- ЦВЕТА (ЭКРАНИРОВАНИЕ СКОБОК) --- */
-        .bg-\[var\(--bg-card\)\] { background: var(--bg-card); }
-        .bg-\[var\(--bg-base\)\] { background: var(--bg-base); }
-        .text-\[var\(--text-muted\)\] { color: var(--text-muted); }
-        .text-\[var\(--accent-gold\)\] { color: var(--accent-gold); }
-        .text-\[var\(--accent-green\)\] { color: var(--accent-green); }
-        
-        .bg-\[var\(--accent-green\)\], .bg-\[var\(--accent-gold\)\] {
-            background: var(--grad);
-            border-radius: 999px;
-            box-shadow: 0 6px 20px rgba(108,92,230,.4);
-            color: #fff;
-        }
-        .bg-gray-600 { background: #4B5563; box-shadow: none; }
-
-        /* --- ИГРОВЫЕ КАРТОЧКИ --- */
-        [onclick^="openGame"] { aspect-ratio: 3/4; justify-content: flex-end; }
-        [onclick*="'mines'"] { background: radial-gradient(circle at 50% 35%, #F25C54, #4A1630 75%); }
-        [onclick*="'dice'"] { background: radial-gradient(circle at 50% 35%, #B56CFF, #2B1A55 75%); }
-        [onclick^="openGame"] .text-5xl { font-size: 80px; margin: auto; }
-
-        /* --- НИЖНЕЕ МЕНЮ (ПЛАВАЮЩЕЕ) --- */
-        nav {
-            margin: 0 12px 10px;
-            border-radius: 999px;
-            background: var(--bg-card);
-            border: 1px solid rgba(255,255,255,.12);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            padding: 4px;
-            flex: none;
-            z-index: 30;
-        }
-        nav button {
-            width: 30%;
-            height: 52px;
-            border-radius: 999px;
-            color: #B8BCD0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-size: 10px;
-            font-weight: 700;
-            gap: 2px;
-        }
-        nav .text-\[var\(--accent-green\)\] {
-            background: #3A3F66;
-            color: #fff;
-        }
+        .grid { display: grid; } .grid-cols-2 { grid-template-columns: 1fr 1fr; } .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
 
         /* --- ЭКРАНЫ --- */
         .screen { display: none; height: 100%; flex-direction: column; }
-        .screen.active { display: flex; animation: fadeIn 0.3s ease; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        .screen.active { display: flex; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        /* --- КРУГЛЫЙ АПГРЕЙДЕР --- */
-        .circle-wrap {
-            position: relative;
-            width: 220px;
-            height: 220px;
-            margin: 0 auto;
-        }
-        .circle-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-        .circle-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 20; }
-        .circle-progress {
-            fill: none; stroke: #7C5CE6; stroke-width: 20;
-            stroke-linecap: round; transition: stroke-dasharray 0.3s;
-        }
-        .circle-inner {
-            position: absolute; inset: 15px; border-radius: 50%;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-        }
-        .circle-inner h2 { font-size: 36px; font-weight: 900; }
-        .circle-inner p { font-size: 12px; color: var(--text-muted); }
+        /* --- HEADER --- */
+        .header { padding: 16px; display: flex; align-items: center; justify-content: space-between; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: #D8B4E2; }
+        .balance-pill { background: rgba(0,0,0,0.4); border: 1px solid rgba(164, 229, 44, 0.3); padding: 6px 12px; border-radius: 12px; display: flex; align-items: center; gap: 6px; }
+        .plus-btn { width: 40px; height: 40px; border-radius: 12px; background: var(--lime); color: #000; font-size: 24px; font-weight: bold; display: flex; align-items: center; justify-content: center; }
 
-        /* --- СЕТКА МИН --- */
-        .mine-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .mine-cell {
-            aspect-ratio: 1; background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px; display: flex; align-items: center; justify-content: center;
-            font-size: 24px; border: 1px solid var(--border); transition: all 0.2s;
-            cursor: pointer;
-        }
-        .mine-cell:active { transform: scale(0.95); }
-        .mine-cell.opened { background: rgba(34, 197, 94, 0.2); border-color: var(--accent-green); }
-        .mine-cell.boom { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; }
+        /* --- LIVE ЛЕНТА --- */
+        .live-bar { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 16px; scrollbar-width: none; }
+        .live-bar::-webkit-scrollbar { display: none; }
+        .live-item { flex: 0 0 auto; background: var(--bg-card-light); border-radius: 12px; padding: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 60px; height: 60px; font-size: 24px; border: 1px solid var(--border); }
+        .live-item.live-icon { background: transparent; border: 1px solid var(--lime); color: var(--lime); font-size: 10px; font-weight: bold; }
 
-        /* --- КУБИК --- */
-        .dice {
-            width: 80px; height: 80px; background: white; border-radius: 16px;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 40px; font-weight: 900; color: #000;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-        }
+        /* --- КАРТОЧКИ ИГР --- */
+        .game-card { border-radius: 20px; padding: 16px; position: relative; overflow: hidden; aspect-ratio: 1 / 1; display: flex; flex-direction: column; justify-content: flex-end; }
+        .game-card h3 { font-size: 20px; font-weight: 900; z-index: 2; position: relative; }
+        .game-card p { font-size: 12px; color: rgba(255,255,255,0.7); z-index: 2; position: relative; }
+        .game-card .play-btn { display: inline-block; background: rgba(0,0,0,0.3); padding: 6px 12px; border-radius: 99px; font-size: 12px; font-weight: 700; margin-top: 8px; z-index: 2; position: relative; backdrop-filter: blur(4px); }
+        
+        .card-mines { background: radial-gradient(circle at 80% 20%, #F25C54, #5E1E1E 80%); }
+        .card-crash { background: radial-gradient(circle at 50% 50%, #2E5C1E, #142912 80%); border: 1px solid var(--lime); }
+        .card-upgrade { background: radial-gradient(circle at 50% 80%, #7C5CE6, #2E1B55 80%); }
+        .card-daily { background: #1C1F2B; border: 1px solid var(--border); aspect-ratio: auto; height: 160px; }
+        .card-promo { background: #1C1F2B; border: 1px solid var(--border); aspect-ratio: auto; height: 160px; }
 
-        /* --- СЛАЙДЕР --- */
-        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%;
-            background: white; cursor: pointer; margin-top: -6px; box-shadow: 0 0 10px rgba(0,0,0,0.5);
-        }
-        input[type=range]::-webkit-slider-runnable-track {
-            width: 100%; height: 8px; cursor: pointer; background: #3A3F66;
-            border-radius: 4px;
-        }
+        .game-icon { position: absolute; top: 16px; right: 16px; font-size: 48px; z-index: 1; }
+        
+        /* --- НИЖНЕЕ МЕНЮ --- */
+        .nav { position: fixed; bottom: 16px; left: 16px; right: 16px; height: 64px; background: rgba(28, 31, 43, 0.95); backdrop-filter: blur(10px); border-radius: 20px; display: flex; justify-content: space-around; align-items: center; border: 1px solid var(--border); z-index: 50; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-muted); font-size: 10px; font-weight: 600; gap: 4px; flex: 1; height: 100%; }
+        .nav-item.active { color: var(--lime); }
+        .nav-item svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; }
 
-        /* --- СНЕГ --- */
-        #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.3; }
+        /* --- MINES GRID --- */
+        .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 16px; }
+        .mine-cell { aspect-ratio: 1; background: rgba(255,255,255,0.05); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 1px solid var(--border); cursor: pointer; color: rgba(255,255,255,0.2); font-weight: bold; }
+        .mine-cell.opened { background: rgba(164, 229, 44, 0.2); border-color: var(--lime); color: var(--lime); }
+        .mine-cell.boom { background: rgba(242, 92, 84, 0.2); border-color: var(--red); color: var(--red); }
+
+        /* --- CRASH CHART --- */
+        .crash-chart { flex: 1; position: relative; margin: 16px; border: 1px solid var(--border); border-radius: 16px; background: radial-gradient(circle at 50% 50%, rgba(164, 229, 44, 0.1), transparent 70%); overflow: hidden; }
+        .crash-mult { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 48px; font-weight: 900; color: var(--lime); text-shadow: 0 0 20px rgba(164, 229, 44, 0.5); }
+        
+        /* --- UPGRADE CIRCLE --- */
+        .upg-circle-wrap { position: relative; width: 200px; height: 200px; margin: 0 auto; }
+        .upg-circle-wrap svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .upg-circle-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 8; }
+        .upg-circle-prog { fill: none; stroke: var(--lime); stroke-width: 8; stroke-linecap: round; stroke-dasharray: 0 628; transition: stroke-dasharray 0.3s; }
+        .upg-percent { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: var(--lime); }
+
+        /* --- CASES --- */
+        .case-item { background: var(--bg-card-light); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid var(--border); }
+        .case-item img { width: 60px; height: 60px; object-fit: contain; margin-bottom: 8px; }
+
+        /* --- INVENTORY --- */
+        .inv-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; align-items: center; }
+        .inv-img { width: 80px; height: 80px; background: rgba(0,0,0,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 40px; margin-bottom: 8px; }
+        .inv-buttons { display: flex; gap: 8px; width: 100%; margin-top: 8px; }
+        .inv-btn { flex: 1; padding: 8px 0; border-radius: 8px; font-size: 12px; font-weight: 700; }
+        .btn-sell { background: var(--lime); color: #000; }
+        .btn-withdraw { background: rgba(255,255,255,0.1); color: #fff; }
+
+        /* --- MODAL --- */
+        .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+        .modal-bg.active { display: flex; }
+        .modal-content { background: var(--bg-card); border-radius: 24px; padding: 24px; width: 100%; max-width: 340px; border: 1px solid var(--border); text-align: center; }
+        
+        /* --- ПОПОЛНЕНИЕ --- */
+        .deposit-option { background: var(--bg-card-light); border: 1px solid var(--border); border-radius: 12px; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .deposit-option.active { border-color: var(--lime); color: var(--lime); }
+        .amount-btn { background: var(--bg-card-light); border-radius: 12px; padding: 12px; text-align: center; font-weight: 700; cursor: pointer; border: 1px solid var(--border); }
+        .amount-btn.active { border-color: var(--lime); background: rgba(164,229,44,0.1); color: var(--lime); }
+        
+        .snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.3; }
     </style>
 </head>
 <body>
 
-    <canvas id="snow"></canvas>
+    <canvas id="snow" class="snow"></canvas>
 
     <script>
         const tg = window.Telegram?.WebApp;
-        if (tg) { 
-            tg.ready(); 
-            tg.expand(); 
-            tg.setHeaderColor('#1A1D2E'); 
-            tg.setBackgroundColor('#1A1D2E'); 
-        }
+        if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#15171E'); tg.setBackgroundColor('#15171E'); }
 
-        const API_URL = "https://crashroyal-bot.onrender.com"; // <-- ЗАМЕНИ НА СВОЙ URL
+        const API_URL = "https://crashroyal-bot.onrender.com"; // <-- ЗАМЕНИ
         
         const haptic = (t) => { try { tg?.HapticFeedback.impactOccurred(t || 'light'); } catch(e) {} };
         const notify = (t) => { try { tg?.HapticFeedback.notificationOccurred(t); } catch(e) {} };
         
         let state = {
-            balance: 0.0, lang: 'ru', lastBonus: 0,
-            minesActive: false, minesMult: 1.0, diceChance: 50
+            balance: 0.0, bonus: 0.0, lang: 'ru', lastBonus: 0,
+            user: { id: 0, name: 'Игрок', photo: '' },
+            inventory: [],
+            minesActive: false, crashActive: false
         };
 
-        const T = {
-            ru: {
-                games: 'Игры', bonus: 'Бонусы', profile: 'Профиль',
-                balance: 'Баланс', top_up: 'Пополнить', claim: 'Забрать', online: 'Online',
-                chance: 'Шанс', win: 'Выигрыш', place_bet: 'Крутить', start: 'Начать игру',
-                cashout: 'Забрать', not_casino: 'Это не казино. Монеты виртуальные, вывода нет.',
-                bonus_ready: 'Подарок каждый день', bonus_desc: 'Забери свои монеты прямо сейчас!',
-                privacy: 'Конфиденциальность', donate_title: 'Пополнение баланса',
-                donate_desc: 'Введи количество Stars', donate_btn: 'Оплатить',
-                win_txt: 'Выигрыш', lose_txt: 'Проигрыш', id: 'ID', dice: 'Колесо', mines: 'Мины'
-            },
-            en: {
-                games: 'Games', bonus: 'Bonuses', profile: 'Profile',
-                balance: 'Balance', top_up: 'Top Up', claim: 'Claim', online: 'Online',
-                chance: 'Chance', win: 'Win', place_bet: 'Roll', start: 'Start Game',
-                cashout: 'Cashout', not_casino: 'Not a casino. Virtual coins, no withdrawals.',
-                bonus_ready: 'Daily Gift', bonus_desc: 'Claim your coins now!',
-                privacy: 'Privacy', donate_title: 'Top Up',
-                donate_desc: 'Enter Stars amount', donate_btn: 'Pay',
-                win_txt: 'Win', lose_txt: 'Loss', id: 'ID', dice: 'Wheel', mines: 'Mines'
-            }
-        };
-
-        function t(key) { return T[state.lang][key] || key; }
-    </script>
-
-    <!-- HEADER -->
-    <header class="flex-none px-4 pt-4 pb-2 flex items-center justify-between z-10">
-        <div class="text-xl font-black text-\[var\(--accent-gold\)\]">CrashRoyal</div>
-        <div class="flex items-center gap-2">
-            <div class="bg-\[var\(--bg-card\)\] border rounded-full px-3 py-1 flex items-center gap-2">
-                <span class="text-\[var\(--accent-gold\)\] text-lg">★</span>
-                <span id="header-balance" class="text-sm font-bold num">0.00</span>
-            </div>
-            <button onclick="openScreen('bonus')" class="w-8 h-8 rounded-full bg-\[var\(--accent-green\)\] text-black font-bold flex items-center justify-center">+</button>
-        </div>
-    </header>
-
-    <!-- MAIN -->
-    <main class="flex-1 relative overflow-hidden">
-        
-        <!-- LOBBY -->
-        <div id="screen-lobby" class="screen active absolute inset-0 overflow-y-auto p-4 pb-24">
-            <!-- Баннер -->
-            <div class="bg-\[var\(--bg-card\)\] border rounded-2xl p-4 mb-6 relative overflow-hidden" style="background: linear-gradient(135deg, #4B2582, #2E1B55);">
-                <div class="relative z-10">
-                    <h2 class="text-xl font-bold mb-1" id="lbl-bonus-title">Подарок</h2>
-                    <p class="text-sm text-\[var\(--text-muted\)\] mb-3" id="lbl-bonus-desc">каждый день</p>
-                    <button onclick="openScreen('bonus')" class="bg-\[var\(--accent-green\)\] text-black font-bold py-2 px-4 rounded-xl text-sm" id="lbl-bonus-btn">Забрать ›</button>
-                </div>
-                <div class="absolute -right-2 -bottom-2 text-6xl opacity-80">🎁</div>
-            </div>
-
-            <!-- Игры -->
-            <h1 class="text-2xl font-black mb-4" id="lbl-games">Игры</h1>
-            <div class="grid grid-cols-2 gap-4">
-                <!-- Mines -->
-                <div onclick="openGame('mines')" class="bg-\[var\(--bg-card\)\] border rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer relative overflow-hidden" style="background: radial-gradient(circle at 50% 35%, #F25C54, #4A1630 75%);">
-                    <div class="text-5xl mb-2">💣</div>
-                    <div class="font-bold text-lg absolute bottom-4 left-4" id="lbl-mines">Мины</div>
-                </div>
-                <!-- Dice -->
-                <div onclick="openGame('dice')" class="bg-\[var\(--bg-card\)\] border rounded-2xl p-4 flex flex-col items-center justify-center cursor-pointer relative overflow-hidden" style="background: radial-gradient(circle at 50% 35%, #B56CFF, #2B1A55 75%);">
-                    <div class="text-5xl mb-2">🎲</div>
-                    <div class="font-bold text-lg absolute bottom-4 left-4" id="lbl-dice">Колесо</div>
-                </div>
-            </div>
-            
-            <div class="mt-8 text-center text-xs text-\[var\(--text-muted\)\]" id="lbl-disclaimer">Это не казино. Монеты виртуальные, вывода нет.</div>
-        </div>
-
-        <!-- PROFILE -->
-        <div id="screen-profile" class="screen absolute inset-0 overflow-y-auto p-4 pb-24">
-            <div class="flex items-center gap-3 mb-6">
-                <button onclick="openScreen('lobby')" class="text-2xl text-\[var\(--text-muted\)\]">←</button>
-                <h1 class="text-2xl font-black" id="lbl-profile">Профиль</h1>
-            </div>
-            <div class="bg-\[var\(--bg-card\)\] border rounded-2xl p-6 flex flex-col items-center mb-4">
-                <div class="w-20 h-20 rounded-full bg-gray-600 overflow-hidden mb-4 border-2">
-                    <img id="prof-avatar" src="https://ui-avatars.com/api/?name=User&background=random" class="w-full h-full object-cover">
-                </div>
-                <h2 id="prof-name" class="text-xl font-bold mb-1">Игрок</h2>
-                <div class="text-\[var\(--text-muted\)\] text-sm mb-4"><span id="lbl-id">ID</span>: <span id="prof-id">...</span></div>
-                <div class="w-full bg-\[var\(--bg-base\)\] rounded-xl p-4 flex justify-between items-center">
-                    <span class="text-\[var\(--text-muted\)\] text-sm" id="lbl-balance">Баланс</span>
-                    <span class="text-2xl font-black num text-\[var\(--accent-gold\)\]" id="prof-bal">0.00 ★</span>
-                </div>
-            </div>
-            <button onclick="openDonate()" class="w-full bg-\[var\(--accent-green\)\] text-black font-black py-4 rounded-xl text-lg mb-4" id="lbl-top-up">Пополнить</button>
-            
-            <div class="bg-\[var\(--bg-card\)\] border rounded-2xl p-4 mb-4 flex justify-between items-center">
-                <span class="text-sm text-\[var\(--text-muted\)\]">🌐 Language</span>
-                <div class="flex gap-2">
-                    <button onclick="setLang('ru')" class="px-3 py-1 rounded-lg text-sm font-bold bg-\[var\(--bg-base\)\] border">RU</button>
-                    <button onclick="setLang('en')" class="px-3 py-1 rounded-lg text-sm font-bold bg-\[var\(--bg-base\)\] border">EN</button>
-                </div>
-            </div>
-            
-            <button onclick="openScreen('privacy')" class="w-full bg-\[var\(--bg-card\)\] border text-\[var\(--text-muted\)\] font-bold py-3 rounded-xl text-sm mb-2" id="lbl-privacy">Конфиденциальность</button>
-        </div>
-
-        <!-- BONUS -->
-        <div id="screen-bonus" class="screen absolute inset-0 overflow-y-auto p-4 pb-24">
-             <div class="flex items-center gap-3 mb-6">
-                <button onclick="openScreen('lobby')" class="text-2xl text-\[var\(--text-muted\)\]">←</button>
-                <h1 class="text-2xl font-black" id="lbl-bonus">Бонусы</h1>
-            </div>
-            <div class="bg-\[var\(--bg-card\)\] border rounded-2xl p-6 flex flex-col items-center text-center mb-6">
-                <div class="text-6xl mb-4">🎁</div>
-                <h2 class="text-xl font-bold mb-2" id="lbl-bonus-ready">Ежедневный подарок</h2>
-                <p class="text-sm text-\[var\(--text-muted\)\] mb-6" id="lbl-bonus-desc-2">Заходи каждый день и получай до 1500 монет.</p>
-                <button id="btn-bonus" onclick="claimBonus()" class="w-full bg-\[var\(--accent-green\)\] text-black font-black py-4 rounded-xl text-lg">Забрать</button>
-            </div>
-        </div>
-
-        <!-- PRIVACY -->
-        <div id="screen-privacy" class="screen absolute inset-0 overflow-y-auto p-4 pb-24">
-             <div class="flex items-center gap-3 mb-6">
-                <button onclick="openScreen('lobby')" class="text-2xl text-\[var\(--text-muted\)\]">←</button>
-                <h1 class="text-2xl font-black" id="lbl-privacy-title">Конфиденциальность</h1>
-            </div>
-            <div class="bg-\[var\(--bg-card\)\] border rounded-2xl p-6 text-sm text-\[var\(--text-muted\)\] leading-relaxed" id="lbl-privacy-text"></div>
-        </div>
-
-        <!-- DICE GAME -->
-        <div id="screen-dice" class="screen absolute inset-0 bg-\[var\(--bg-base\)\] z-20 flex flex-col p-4">
-            <div class="flex items-center justify-between mb-6 flex-none">
-                <button onclick="closeGame('dice')" class="text-2xl text-\[var\(--text-muted\)\]">←</button>
-                <h1 class="text-xl font-black" id="lbl-dice-title">Dice</h1>
-                <div class="w-8"></div>
-            </div>
-
-            <!-- Круглый апгрейдер -->
-            <div class="flex-1 flex flex-col items-center justify-center relative">
-                <div class="circle-wrap">
-                    <svg viewBox="0 0 220 220">
-                        <circle class="circle-bg" cx="110" cy="110" r="100"></circle>
-                        <circle class="circle-progress" id="dice-progress" cx="110" cy="110" r="100" stroke-dasharray="0 628"></circle>
-                    </svg>
-                    <div class="circle-inner">
-                        <h2 id="dice-chance">50%</h2>
-                        <p id="lbl-chance">шанс</p>
-                    </div>
-                </div>
-                <div class="mt-4 font-bold text-green-500" id="dice-win">Выигрыш ★ 195.00</div>
-                <div id="dice-result" class="text-xl font-bold h-8 mt-2"></div>
-            </div>
-
-            <div class="flex-none bg-\[var\(--bg-card\)\] border-t rounded-t-3xl p-4 pb-safe">
-                <!-- Слайдер -->
-                <input type="range" id="dice-slider" min="10" max="90" value="50" class="mb-4">
-                
-                <!-- Ставка -->
-                <div class="flex gap-2 mb-4">
-                    <div class="flex-1 bg-\[var\(--bg-base\)\] rounded-xl p-2 flex items-center border">
-                        <span class="text-\[var\(--accent-gold\)\] ml-2">★</span>
-                        <input type="number" id="dice-bet" value="100" class="w-full text-white font-bold num text-right pr-2">
-                    </div>
-                </div>
-                <div class="flex gap-2 mb-4">
-                    <button onclick="setBet('dice', 0.5)" class="flex-1 bg-\[var\(--bg-base\)\] border rounded-xl py-2 font-bold text-sm">½</button>
-                    <button onclick="setBet('dice', 2)" class="flex-1 bg-\[var\(--bg-base\)\] border rounded-xl py-2 font-bold text-sm">×2</button>
-                </div>
-
-                <!-- Кнопка -->
-                <button id="dice-play" onclick="playDice()" class="w-full bg-\[var\(--accent-green\)\] text-black font-black py-4 rounded-xl text-lg">Крутить · выигрыш ★ 195.00</button>
-            </div>
-        </div>
-
-        <!-- MINES GAME -->
-        <div id="screen-mines" class="screen absolute inset-0 bg-\[var\(--bg-base\)\] z-20 flex flex-col p-4">
-             <div class="flex items-center justify-between mb-6 flex-none">
-                <button onclick="closeGame('mines')" class="text-2xl text-\[var\(--text-muted\)\]">←</button>
-                <h1 class="text-xl font-black" id="lbl-mines-title">Mines</h1>
-                <div class="w-8"></div>
-            </div>
-
-            <div class="flex-1 flex flex-col items-center justify-center relative mb-4">
-                <div class="w-full max-w-[300px] mine-grid" id="mines-grid"></div>
-                <div id="mines-result" class="text-xl font-bold mt-6 h-8"></div>
-                <div class="text-xs text-\[var\(--text-muted\)\] mt-2" id="mines-info">5 мин на 9 клеток</div>
-            </div>
-
-            <div class="flex-none bg-\[var\(--bg-card\)\] border-t rounded-t-3xl p-4 pb-safe">
-                <div id="mines-controls">
-                    <div class="flex gap-2 mb-4">
-                        <div class="flex-1 bg-\[var\(--bg-base\)\] rounded-xl p-2 flex items-center border">
-                            <span class="text-\[var\(--accent-gold\)\] ml-2">★</span>
-                            <input type="number" id="mines-bet" value="100" class="w-full text-white font-bold num text-right pr-2">
-                        </div>
-                    </div>
-                    <button onclick="startMines()" class="w-full bg-\[var\(--accent-green\)\] text-black font-black py-4 rounded-xl text-lg" id="lbl-start">Начать игру</button>
-                </div>
-                <div id="mines-cashout" class="hidden">
-                     <button onclick="cashoutMines()" class="w-full bg-\[var\(--accent-gold\)\] text-black font-black py-4 rounded-xl text-lg" id="lbl-cashout">Забрать</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- DONATE MODAL -->
-        <div id="donate-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4">
-            <div class="bg-\[var\(--bg-card\)\] border rounded-2xl p-6 w-full max-w-sm">
-                <h2 class="text-xl font-black mb-2 text-center" id="lbl-donate-title">Пополнение</h2>
-                <p class="text-xs text-\[var\(--text-muted\)\] text-center mb-6" id="lbl-donate-desc">Введи количество Stars</p>
-                <div class="flex items-center bg-\[var\(--bg-base\)\] rounded-xl p-3 border mb-4">
-                    <span class="text-2xl mr-2">⭐</span>
-                    <input type="number" id="donate-stars" value="50" min="1" max="1000" class="w-full text-white font-black text-xl">
-                    <span class="text-xs text-\[var\(--text-muted\)\]">Stars</span>
-                </div>
-                <div class="text-center mb-6">
-                    <span class="text-sm text-\[var\(--text-muted\)\]" id="lbl-get">Вы получите:</span>
-                    <span class="text-lg font-black text-\[var\(--accent-gold\)\]" id="donate-amount">10 000 ★</span>
-                </div>
-                <button onclick="createInvoice()" class="w-full bg-\[var\(--accent-green\)\] text-black font-black py-3 rounded-xl mb-2" id="lbl-pay">Оплатить</button>
-                <button onclick="closeDonate()" class="w-full bg-\[var\(--bg-base\)\] text-white font-bold py-3 rounded-xl" id="lbl-cancel">Отмена</button>
-            </div>
-        </div>
-
-    </main>
-
-    <!-- NAV -->
-    <nav>
-        <button onclick="openScreen('lobby')" id="nav-games" class="text-\[var\(--accent-green\)\]">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-            <span id="nav-games-text">Игры</span>
-        </button>
-        <button onclick="openScreen('bonus')" id="nav-bonus" class="text-\[var\(--text-muted\)\]">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"></path></svg>
-            <span id="nav-bonus-text">Бонусы</span>
-        </button>
-        <button onclick="openScreen('profile')" id="nav-profile" class="text-\[var\(--text-muted\)\]">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-            <span id="nav-profile-text">Профиль</span>
-        </button>
-    </nav>
-
-    <!-- SNOW & LOGIC -->
-    <script>
-        // --- SNOW ---
-        const canvas = document.getElementById('snow'); const ctx = canvas.getContext('2d');
-        let flakes = [];
-        function initSnow() {
-            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-            flakes = Array.from({length: 30}, () => ({
-                x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-                r: Math.random() * 1.5 + 0.5, d: Math.random() * 1 + 0.5
-            }));
-        }
-        function drawSnow() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath();
-            flakes.forEach(f => {
-                ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                f.y += f.d; if (f.y > canvas.height) { f.y = 0; f.x = Math.random() * canvas.width; }
-            });
-            ctx.fill(); requestAnimationFrame(drawSnow);
-        }
-        initSnow(); drawSnow();
-        window.addEventListener('resize', initSnow);
-
-        // --- API ---
         async function api(endpoint, data = null) {
             if (!tg?.initData) return { error: "Not in Telegram" };
             const url = `${API_URL}${endpoint}?initData=${encodeURIComponent(tg.initData)}`;
@@ -524,195 +189,144 @@
             } catch(e) { return { error: "Network" }; }
         }
 
-        // --- UI UPDATE ---
         function updateUI() {
             document.getElementById('header-balance').textContent = state.balance.toFixed(2);
-            document.getElementById('prof-bal').textContent = state.balance.toFixed(2) + ' ★';
+            document.getElementById('header-bonus').textContent = state.bonus.toFixed(2) + ' бонус';
+            // Обновляем инвентарь, если открыт
+            if (document.getElementById('screen-inventory').classList.contains('active')) {
+                renderInventory();
+            }
         }
 
-        function updateTexts() {
-            document.getElementById('nav-games-text').textContent = t('games');
-            document.getElementById('nav-bonus-text').textContent = t('bonus');
-            document.getElementById('nav-profile-text').textContent = t('profile');
-            
-            document.getElementById('lbl-games').textContent = t('games');
-            document.getElementById('lbl-bonus-title').textContent = t('bonus_ready');
-            document.getElementById('lbl-bonus-desc').textContent = t('bonus_desc');
-            document.getElementById('lbl-bonus-btn').textContent = t('claim') + ' ›';
-            document.getElementById('lbl-disclaimer').textContent = t('not_casino');
-            
-            document.getElementById('lbl-profile').textContent = t('profile');
-            document.getElementById('lbl-id').textContent = t('id');
-            document.getElementById('lbl-balance').textContent = t('balance');
-            document.getElementById('lbl-top-up').textContent = t('top_up');
-            document.getElementById('lbl-privacy').textContent = t('privacy');
-            
-            document.getElementById('lbl-bonus').textContent = t('bonus');
-            document.getElementById('lbl-bonus-ready').textContent = t('bonus_ready');
-            document.getElementById('lbl-bonus-desc-2').textContent = t('bonus_desc');
-            
-            document.getElementById('lbl-privacy-title').textContent = t('privacy');
-            
-            document.getElementById('lbl-chance').textContent = t('chance');
-            document.getElementById('lbl-start').textContent = t('start');
-            document.getElementById('lbl-cashout').textContent = t('cashout');
-            document.getElementById('lbl-mines').textContent = t('mines');
-            document.getElementById('lbl-dice').textContent = t('dice');
-
-            document.getElementById('lbl-donate-title').textContent = t('donate_title');
-            document.getElementById('lbl-donate-desc').textContent = t('donate_desc');
-            document.getElementById('lbl-pay').textContent = t('donate_btn');
-            document.getElementById('lbl-get').textContent = state.lang === 'ru' ? 'Вы получите:' : 'You get:';
-            
-            // Privacy text
-            document.getElementById('lbl-privacy-text').innerHTML = state.lang === 'ru' 
-                ? 'Это приложение использует виртуальную валюту. Вывод средств невозможен. Мы храним ваш Telegram ID для сохранения прогресса.'
-                : 'This app uses virtual currency. Withdrawals are not possible. We store your Telegram ID to save progress.';
-        }
-
-        function openScreen(id) {
+        function switchTab(id) {
             haptic('light');
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById('screen-' + id).classList.add('active');
             
-            document.querySelectorAll('nav button').forEach(b => {
-                b.classList.remove('text-\\[var\\(--accent-green\\)\\]');
-                b.classList.add('text-\\[var\\(--text-muted\\)\\]');
-            });
-            if(id === 'lobby') {
-                document.getElementById('nav-games').classList.remove('text-\\[var\\(--text-muted\\)\\]');
-                document.getElementById('nav-games').classList.add('text-\\[var\\(--accent-green\\)\\]');
-            }
-            if(id === 'bonus') {
-                document.getElementById('nav-bonus').classList.remove('text-\\[var\\(--text-muted\\)\\]');
-                document.getElementById('nav-bonus').classList.add('text-\\[var\\(--accent-green\\)\\]');
-            }
-            if(id === 'profile') {
-                document.getElementById('nav-profile').classList.remove('text-\\[var\\(--text-muted\\)\\]');
-                document.getElementById('nav-profile').classList.add('text-\\[var\\(--accent-green\\)\\]');
-            }
+            document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+            document.getElementById('nav-' + id).classList.add('active');
+            
+            if (id === 'profile' || id === 'inventory') loadProfile();
         }
 
-        function openGame(id) {
-            haptic('medium');
-            document.getElementById('screen-' + id).classList.add('active');
-            if (id === 'mines') resetMines();
-            if (id === 'dice') updateDice();
-        }
-
-        function closeGame(id) {
-            haptic('light');
-            document.getElementById('screen-' + id).classList.remove('active');
-        }
-
-        // --- PROFILE ---
         async function loadProfile() {
             const p = await api('/api/profile');
             if (p && !p.error) {
                 state.balance = p.balance;
-                state.lang = p.lang || 'ru';
+                state.bonus = p.bonus_balance || 0;
                 state.lastBonus = p.last_bonus || 0;
+                state.inventory = p.inventory || [];
                 
-                document.getElementById('prof-name').textContent = p.name;
-                document.getElementById('prof-id').textContent = p.id;
-                if (p.photo) {
-                    document.getElementById('prof-avatar').src = p.photo;
-                }
+                document.getElementById('user-avatar').style.backgroundImage = p.photo ? `url(${p.photo})` : 'none';
                 updateUI();
                 checkBonus();
-                updateTexts();
             }
         }
 
-        async function setLang(lang) {
-            state.lang = lang;
-            await api('/api/set_lang', { lang });
-            updateTexts();
-        }
-
-        // --- BONUS ---
+        // --- БОНУС ---
         function checkBonus() {
-            const btn = document.getElementById('btn-bonus');
+            const btn = document.getElementById('btn-claim-bonus');
             const now = Date.now() / 1000;
             const diff = now - state.lastBonus;
             
             if (diff < 86400) {
                 const h = Math.floor((86400 - diff) / 3600);
                 const m = Math.floor(((86400 - diff) % 3600) / 60);
-                btn.textContent = `${h}ч ${m}м`;
+                btn.textContent = `Через ${h}ч ${m}м`;
                 btn.disabled = true;
-                btn.classList.add('bg-gray-600');
+                btn.style.opacity = '0.5';
             } else {
-                btn.textContent = t('claim');
+                btn.textContent = 'Забрать';
                 btn.disabled = false;
-                btn.classList.remove('bg-gray-600');
+                btn.style.opacity = '1';
             }
         }
 
         async function claimBonus() {
             const r = await api('/api/bonus', {});
             if (r.error) return alert(r.error);
-            
             state.balance = r.balance;
             state.lastBonus = Date.now() / 1000;
             updateUI();
             checkBonus();
             notify('success');
-            alert(`+${r.amount} ★`);
+            alert(`+${r.amount} монет!`);
         }
 
-        // --- DICE ---
-        function updateDice() {
-            state.diceChance = +document.getElementById('dice-slider').value;
-            const bet = +document.getElementById('dice-bet').value || 0;
-            const mult = (100 / state.diceChance) * 0.975;
-            document.getElementById('dice-chance').textContent = state.diceChance + '%';
-            document.getElementById('dice-win').textContent = `Выигрыш ★ ${(bet * mult).toFixed(2)}`;
-            
-            // Круг
-            const pct = state.diceChance / 100;
-            document.getElementById('dice-progress').setAttribute('stroke-dasharray', `${628 * pct} 628`);
-        }
-
-        function setBet(game, factor) {
-            const input = document.getElementById(game + '-bet');
-            let val = +input.value || 0;
-            if (factor === 0.5) val = Math.max(10, val / 2);
-            else val = val * factor;
-            input.value = Math.floor(val);
-            if (game === 'dice') updateDice();
-        }
-
-        async function playDice() {
-            const bet = +document.getElementById('dice-bet').value || 0;
-            if (bet < 10) return alert('Min bet 10');
-            
-            document.getElementById('dice-play').disabled = true;
-            
-            const r = await api('/api/play_dice', { bet, chance: state.diceChance });
-            if (r.error) {
-                alert(r.error);
-                document.getElementById('dice-play').disabled = false;
+        // --- ИНВЕНТАРЬ ---
+        function renderInventory() {
+            const grid = document.getElementById('inventory-grid');
+            grid.innerHTML = '';
+            if (state.inventory.length === 0) {
+                grid.innerHTML = '<div class="text-muted text-center p-4 w-full" style="grid-column: span 2;">Инвентарь пуст</div>';
                 return;
             }
-            
-            state.balance = r.balance;
-            updateUI();
-            
-            const txt = document.getElementById('dice-result');
-            if (r.win) {
-                txt.textContent = `Выигрыш +${r.win_amt.toFixed(2)} ★`;
-                txt.className = 'text-xl font-bold text-green-500';
-                notify('success');
-            } else {
-                txt.textContent = `Проигрыш -${bet.toFixed(2)} ★`;
-                txt.className = 'text-xl font-bold text-red-500';
-                notify('error');
-            }
-            document.getElementById('dice-play').disabled = false;
+            state.inventory.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'inv-item';
+                el.innerHTML = `
+                    <div class="inv-img">🎁</div>
+                    <div class="font-bold text-sm text-center">${item.name}</div>
+                    <div class="text-lime text-sm num">${item.price.toFixed(2)} ★</div>
+                    <div class="inv-buttons">
+                        <button class="inv-btn btn-sell" onclick="sellItem(${item.id})">Продать</button>
+                        <button class="inv-btn btn-withdraw" onclick="alert('Вывод недоступен в демо')">Вывести</button>
+                    </div>
+                `;
+                grid.appendChild(el);
+            });
         }
 
-        // --- MINES ---
+        async function sellItem(id) {
+            const r = await api('/api/sell_item', { item_id: id });
+            if (r.error) return alert(r.error);
+            state.balance = r.balance;
+            updateUI();
+            loadProfile(); // Перезагружаем инвентарь
+            notify('success');
+        }
+
+        // --- ДЕПОЗИТ ---
+        let depAmount = 10;
+        let depMethod = 'stars';
+
+        function openDeposit() {
+            document.getElementById('deposit-modal').classList.add('active');
+        }
+        function closeDeposit() {
+            document.getElementById('deposit-modal').classList.remove('active');
+        }
+        function setDepMethod(m) {
+            depMethod = m;
+            document.querySelectorAll('.deposit-option').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            if (m === 'crypto') alert('Крипто-пополнение скоро!');
+            if (m === 'gift') alert('Пополнение подарком скоро!');
+        }
+        function setDepAmount(val) {
+            depAmount = val;
+            document.querySelectorAll('.amount-btn').forEach(el => el.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            document.getElementById('custom-amount').value = '';
+        }
+        function updateCustomAmount(e) {
+            depAmount = parseFloat(e.target.value) || 0;
+            document.querySelectorAll('.amount-btn').forEach(el => el.classList.remove('active'));
+        }
+        async function payStars() {
+            if (depAmount < 1) return alert('Мин. 1');
+            const stars = Math.floor(depAmount);
+            const r = await api('/api/invoice', { stars });
+            if (r.error) return alert(r.error);
+            alert('Счет отправлен в бота!');
+            closeDeposit();
+        }
+
+        // --- ИГРА: MINES ---
+        function startMines() {
+            document.getElementById('screen-mines').classList.add('active');
+            resetMines();
+        }
         function resetMines() {
             state.minesActive = false;
             document.getElementById('mines-controls').classList.remove('hidden');
@@ -721,16 +335,16 @@
             
             const grid = document.getElementById('mines-grid');
             grid.innerHTML = '';
-            for (let i = 0; i < 9; i++) {
+            for (let i = 0; i < 25; i++) {
                 const c = document.createElement('div');
                 c.className = 'mine-cell';
+                c.textContent = '?';
                 c.onclick = () => clickMine(i, c);
                 grid.appendChild(c);
             }
         }
-
-        async function startMines() {
-            const bet = +document.getElementById('mines-bet').value || 0;
+        async function startMinesGame() {
+            const bet = parseFloat(document.getElementById('mines-bet').value) || 0;
             if (bet < 10) return alert('Min bet 10');
             
             const r = await api('/api/start_mines', { bet, mines: 5 });
@@ -743,15 +357,13 @@
             document.getElementById('mines-controls').classList.add('hidden');
             document.getElementById('mines-cashout').classList.remove('hidden');
             
-            document.querySelectorAll('.mine-cell').forEach(c => {
-                c.className = 'mine-cell';
-                c.textContent = '';
-            });
+            resetMines();
+            state.minesActive = true; // Сброс сбрасывает, поэтому ставим снова
+            document.getElementById('mines-controls').classList.add('hidden');
+            document.getElementById('mines-cashout').classList.remove('hidden');
         }
-
         async function clickMine(i, el) {
             if (!state.minesActive || el.classList.contains('opened')) return;
-            
             const r = await api('/api/click_mine', { index: i });
             if (r.error) return alert(r.error);
             
@@ -760,14 +372,8 @@
                 el.textContent = '💥';
                 state.minesActive = false;
                 notify('error');
-                
-                r.mines.forEach(idx => {
-                    const c = document.querySelectorAll('.mine-cell')[idx];
-                    if (!c.classList.contains('boom')) { c.classList.add('boom'); c.textContent = '💣'; }
-                });
-                
-                document.getElementById('mines-result').textContent = 'Проигрыш';
-                document.getElementById('mines-result').className = 'text-xl font-bold mt-4 text-red-500';
+                document.getElementById('mines-result').textContent = 'Взрыв!';
+                document.getElementById('mines-result').className = 'text-xl font-bold text-center text-red mt-4';
                 setTimeout(resetMines, 2000);
                 return;
             }
@@ -780,12 +386,11 @@
                 updateUI();
                 notify('success');
                 document.getElementById('mines-result').textContent = `Выигрыш +${r.win.toFixed(2)} ★`;
-                document.getElementById('mines-result').className = 'text-xl font-bold mt-4 text-green-500';
+                document.getElementById('mines-result').className = 'text-xl font-bold text-center text-lime mt-4';
                 state.minesActive = false;
                 setTimeout(resetMines, 2000);
             }
         }
-
         async function cashoutMines() {
             if (!state.minesActive) return;
             const r = await api('/api/cashout_mines', {});
@@ -795,44 +400,447 @@
             updateUI();
             notify('success');
             document.getElementById('mines-result').textContent = `Забрано +${r.win.toFixed(2)} ★`;
-            document.getElementById('mines-result').className = 'text-xl font-bold mt-4 text-\\[var\\(--accent-gold\\)\\]';
+            document.getElementById('mines-result').className = 'text-xl font-bold text-center text-lime mt-4';
             state.minesActive = false;
             setTimeout(resetMines, 2000);
         }
 
-        // --- DONATE ---
-        function openDonate() {
-            document.getElementById('donate-modal').classList.remove('hidden');
-            document.getElementById('donate-modal').classList.add('flex');
+        // --- ИГРА: DICE ---
+        function openDice() {
+            document.getElementById('screen-dice').classList.add('active');
+            updateDice();
         }
-        function closeDonate() {
-            document.getElementById('donate-modal').classList.add('hidden');
-            document.getElementById('donate-modal').classList.remove('flex');
-        }
-        function updateDonateAmount() {
-            const stars = +document.getElementById('donate-stars').value || 0;
-            document.getElementById('donate-amount').textContent = (stars * 200).toLocaleString() + ' ★';
-        }
-        document.getElementById('donate-stars').addEventListener('input', updateDonateAmount);
-
-        async function createInvoice() {
-            const stars = +document.getElementById('donate-stars').value || 0;
-            if (stars < 1) return alert('Min 1 Star');
+        function updateDice() {
+            const chance = +document.getElementById('dice-slider').value;
+            document.getElementById('dice-chance').textContent = chance + '%';
+            const pct = chance / 100;
+            document.getElementById('dice-progress').setAttribute('stroke-dasharray', `${628 * pct} 628`);
             
-            const r = await api('/api/invoice', { stars });
+            const bet = parseFloat(document.getElementById('dice-bet').value) || 0;
+            const mult = (100 / chance) * 0.975;
+            document.getElementById('dice-win').textContent = `Выигрыш ★ ${(bet * mult).toFixed(2)}`;
+        }
+        async function playDice() {
+            const bet = parseFloat(document.getElementById('dice-bet').value) || 0;
+            const chance = +document.getElementById('dice-slider').value;
+            if (bet < 10) return alert('Min bet 10');
+            
+            const r = await api('/api/play_dice', { bet, chance });
             if (r.error) return alert(r.error);
             
-            alert('Счет отправлен в бота!');
-            closeDonate();
+            state.balance = r.balance;
+            updateUI();
+            notify(r.win ? 'success' : 'error');
+            const txt = document.getElementById('dice-result');
+            txt.textContent = r.win ? `+${r.win_amt.toFixed(2)} ★` : `-${bet.toFixed(2)} ★`;
+            txt.className = r.win ? 'text-center text-xl font-bold text-lime mt-4' : 'text-center text-xl font-bold text-red mt-4';
         }
+
+        // --- ИГРА: UPGRADE ---
+        function openUpgrade() {
+            document.getElementById('screen-upgrade').classList.add('active');
+            updateUpgrade();
+        }
+        function updateUpgrade() {
+            const bet = parseFloat(document.getElementById('upg-bet').value) || 0;
+            const target = parseFloat(document.getElementById('upg-target').value) || 100;
+            let chance = (bet / target) * 100;
+            chance = Math.min(90, Math.max(1, chance));
+            document.getElementById('upg-chance').textContent = chance.toFixed(1) + '%';
+            document.getElementById('upg-progress').setAttribute('stroke-dasharray', `${628 * (chance/100)} 628`);
+        }
+        async function playUpgrade() {
+            const bet = parseFloat(document.getElementById('upg-bet').value) || 0;
+            const target = parseFloat(document.getElementById('upg-target').value) || 100;
+            if (bet < 10) return alert('Min bet 10');
+            
+            const r = await api('/api/upgrade', { bet, target_price: target });
+            if (r.error) return alert(r.error);
+            
+            state.balance = r.balance;
+            updateUI();
+            notify(r.win ? 'success' : 'error');
+            const txt = document.getElementById('upg-result');
+            txt.textContent = r.win ? `Успех! +${r.win_amt.toFixed(2)} ★` : 'Провал';
+            txt.className = r.win ? 'text-center text-xl font-bold text-lime mt-4' : 'text-center text-xl font-bold text-red mt-4';
+        }
+
+        // --- ИГРА: CRASH ---
+        // Визуальная имитация (серверная часть через WebSocket - в разработке)
+        function openCrash() {
+            document.getElementById('screen-crash').classList.add('active');
+            startCrashVisual();
+        }
+        let crashInterval;
+        function startCrashVisual() {
+            clearInterval(crashInterval);
+            let mult = 1.0;
+            document.getElementById('crash-mult').textContent = 'x1.00';
+            crashInterval = setInterval(() => {
+                mult += 0.05 * mult;
+                document.getElementById('crash-mult').textContent = 'x' + mult.toFixed(2);
+                if (mult > 5 + Math.random() * 5) {
+                    clearInterval(crashInterval);
+                    document.getElementById('crash-mult').textContent = 'КРАШ';
+                    notify('error');
+                    setTimeout(startCrashVisual, 3000);
+                }
+            }, 100);
+        }
+        function closeGame(id) {
+            document.getElementById('screen-' + id).classList.remove('active');
+            if (id === 'crash') clearInterval(crashInterval);
+        }
+
+        // --- СНЕГ ---
+        const canvas = document.getElementById('snow'); const ctx = canvas.getContext('2d');
+        let flakes = [];
+        function initSnow() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            flakes = Array.from({length: 30}, () => ({ x: Math.random()*canvas.width, y: Math.random()*canvas.height, r: Math.random()*1.5+0.5, d: Math.random()*1+0.5 }));
+        }
+        function drawSnow() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.beginPath();
+            flakes.forEach(f => {
+                ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2);
+                f.y += f.d; if (f.y > canvas.height) { f.y = 0; f.x = Math.random()*canvas.width; }
+            });
+            ctx.fill(); requestAnimationFrame(drawSnow);
+        }
+        initSnow(); drawSnow();
+        window.addEventListener('resize', initSnow);
 
         // --- INIT ---
         window.onload = () => {
             loadProfile();
+            renderInventory();
             document.getElementById('dice-slider').addEventListener('input', updateDice);
             document.getElementById('dice-bet').addEventListener('input', updateDice);
-            updateDice();
+            document.getElementById('upg-bet').addEventListener('input', updateUpgrade);
+            document.getElementById('upg-target').addEventListener('input', updateUpgrade);
         };
     </script>
+
+    <!-- ЭКРАНЫ -->
+    <!-- 1. ГЛАВНАЯ (ИГРЫ) -->
+    <div id="screen-games" class="screen active absolute inset-0 overflow-y-auto pb-24">
+        <header class="header">
+            <div class="avatar" id="user-avatar"></div>
+            <div class="balance-pill">
+                <span class="text-lime">★</span>
+                <div>
+                    <div id="header-balance" class="font-black text-lg num">0.00</div>
+                    <div id="header-bonus" class="text-xs text-muted num">0.00 бонус</div>
+                </div>
+            </div>
+            <button class="plus-btn" onclick="openDeposit()">+</button>
+        </header>
+
+        <!-- LIVE ЛЕНТА -->
+        <div class="live-bar">
+            <div class="live-item live-icon">LIVE</div>
+            <div class="live-item">🍓</div>
+            <div class="live-item">🍸</div>
+            <div class="live-item">⛑️</div>
+            <div class="live-item">🐸</div>
+            <div class="live-item">🎁</div>
+        </div>
+
+        <!-- ИГРЫ -->
+        <div class="p-4">
+            <div class="game-card card-mines mb-4" onclick="startMines()">
+                <div class="game-icon">💣</div>
+                <h3>Mines</h3>
+                <p>Минное поле</p>
+                <div class="play-btn">Найди клад</div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 mb-4">
+                <div class="game-card card-crash" onclick="openCrash()">
+                    <h3>Lucky Jet</h3>
+                    <div class="play-btn" style="color: var(--lime); border: 1px solid var(--lime);">×10+</div>
+                </div>
+                <div class="game-card card-upgrade" onclick="openUpgrade()">
+                    <div class="game-icon" style="font-size: 32px;">⬆️</div>
+                    <h3>Upgrade</h3>
+                    <div class="play-btn">Апгрейд</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="game-card card-daily" onclick="switchTab('bonus')">
+                    <h3 class="text-lime text-xl">FREE24</h3>
+                    <p class="text-xs">Daily Case</p>
+                    <div class="play-btn text-lime" style="border: 1px solid var(--lime);">БЕСПЛАТНО</div>
+                </div>
+                <div class="game-card card-promo" onclick="alert('Промокод')">
+                    <h3 class="text-purple-400 text-xl">FREE</h3>
+                    <p class="text-xs">Promo Case</p>
+                    <div class="play-btn text-orange-400" style="border: 1px solid #f97316;">ПРОМОКОД</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. ПРОФИЛЬ -->
+    <div id="screen-profile" class="screen absolute inset-0 overflow-y-auto pb-24">
+        <header class="p-4 flex items-center gap-3">
+            <button onclick="switchTab('games')" class="text-2xl">←</button>
+            <h1 class="text-xl font-black">Профиль</h1>
+        </header>
+        <div class="px-4">
+            <div class="bg-card border rounded-2xl p-4 flex items-center gap-3 mb-4">
+                <div class="w-12 h-12 rounded-full bg-pink-400" id="prof-avatar"></div>
+                <div class="flex-1">
+                    <div class="font-bold text-lg">Игрок</div>
+                    <div class="text-xs text-muted">ID: 123456789</div>
+                </div>
+            </div>
+            
+            <div class="bg-card border rounded-2xl p-4 mb-4">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-muted">Основной баланс</span>
+                    <span class="text-xl font-black text-lime num" id="prof-balance">0.00 ★</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span class="text-muted">Бонусный баланс</span>
+                    <span class="text-sm font-bold text-muted num" id="prof-bonus">0.00 ★</span>
+                </div>
+            </div>
+            
+            <button class="w-full bg-blue text-white font-bold py-3 rounded-xl mb-2" onclick="openDeposit()">Пополнить</button>
+            <button class="w-full bg-lime text-black font-black py-3 rounded-xl mb-4" onclick="switchTab('inventory')">Инвентарь</button>
+
+            <div class="bg-card border rounded-2xl p-4">
+                <h3 class="font-bold mb-2">Приглашай друзей</h3>
+                <p class="text-xs text-muted mb-2">Получай 10% от депозитов друзей</p>
+                <button class="w-full bg-lime text-black font-bold py-3 rounded-xl">Копировать ссылку</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ЗАДАНИЯ -->
+    <div id="screen-tasks" class="screen absolute inset-0 overflow-y-auto pb-24">
+        <header class="p-4 flex items-center gap-3">
+            <button onclick="switchTab('games')" class="text-2xl">←</button>
+            <h1 class="text-xl font-black">Задания</h1>
+        </header>
+        <div class="px-4">
+            <div class="bg-card border rounded-2xl p-4 mb-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-2xl">📢</span>
+                    <div class="flex-1">
+                        <div class="font-bold">Подписка на канал</div>
+                        <div class="text-xs text-muted">Подпишись на канал</div>
+                    </div>
+                    <button class="bg-lime text-black text-xs font-bold px-3 py-1 rounded-lg">Проверить</button>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-lime font-bold text-sm num">0.50 ★</span>
+                    <div class="flex-1 bg-gray-600 rounded-full h-1"><div class="bg-lime h-1 rounded-full w-0"></div></div>
+                    <span class="text-xs text-muted">0/1</span>
+                </div>
+            </div>
+
+            <div class="bg-card border rounded-2xl p-4 mb-4">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-2xl">🎰</span>
+                    <div class="flex-1">
+                        <div class="font-bold">Открой 5 кейсов</div>
+                        <div class="text-xs text-muted">В процессе</div>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="text-lime font-bold text-sm num">2.00 ★</span>
+                    <div class="flex-1 bg-gray-600 rounded-full h-1"><div class="bg-lime h-1 rounded-full w-0"></div></div>
+                    <span class="text-xs text-muted">0/5</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. БОНУС -->
+    <div id="screen-bonus" class="screen absolute inset-0 overflow-y-auto pb-24">
+        <header class="p-4 flex items-center gap-3">
+            <button onclick="switchTab('games')" class="text-2xl">←</button>
+            <h1 class="text-xl font-black">Бонус</h1>
+        </header>
+        <div class="px-4">
+            <div class="bg-card border rounded-2xl p-6 text-center">
+                <div class="text-6xl mb-4">🎁</div>
+                <h2 class="text-xl font-bold mb-2">Ежедневный подарок</h2>
+                <p class="text-xs text-muted mb-6">Заходи каждый день и получай до 1500 ★</p>
+                <button id="btn-claim-bonus" class="w-full bg-lime text-black font-black py-4 rounded-xl text-lg" onclick="claimBonus()">Забрать</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. ИНВЕНТАРЬ -->
+    <div id="screen-inventory" class="screen absolute inset-0 overflow-y-auto pb-24">
+        <header class="p-4 flex items-center gap-3">
+            <button onclick="switchTab('games')" class="text-2xl">←</button>
+            <h1 class="text-xl font-black">Инвентарь</h1>
+        </header>
+        <div class="px-4">
+            <div class="bg-lime text-black font-bold text-center py-2 rounded-xl mb-4">Все</div>
+            <div id="inventory-grid" class="grid grid-cols-2 gap-4"></div>
+        </div>
+    </div>
+
+    <!-- 6. ИГРА: MINES -->
+    <div id="screen-mines" class="screen absolute inset-0 bg-base z-20">
+        <header class="p-4 flex items-center gap-3">
+            <button onclick="closeGame('mines')" class="text-2xl">←</button>
+            <h1 class="text-xl font-black">Mines</h1>
+        </header>
+        <div class="flex-1 flex flex-col">
+            <div id="mines-grid" class="mines-grid flex-1"></div>
+            <div id="mines-result" class="text-center text-xl font-bold h-8"></div>
+            <div class="p-4 bg-card rounded-t-3xl border-t border-border mt-4">
+                <div id="mines-controls">
+                    <div class="flex gap-2 mb-4">
+                        <div class="flex-1 bg-base rounded-xl p-2 flex items-center border border-border">
+                            <span class="text-lime ml-2">★</span>
+                            <input type="number" id="mines-bet" value="100" class="w-full text-white font-bold num text-right pr-2 bg-transparent outline-none">
+                        </div>
+                    </div>
+                    <button onclick="startMinesGame()" class="w-full bg-lime text-black font-black py-4 rounded-xl text-lg">Начать игру</button>
+                </div>
+                <div id="mines-cashout" class="hidden">
+                    <button onclick="cashoutMines()" class="w-full bg-lime text-black font-black py-4 rounded-xl text-lg">Забрать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 7. ИГРА: DICE (Колесо) -->
+    <div id="screen-dice" class="screen absolute inset-0 bg-base z-20">
+        <header class="p-4 flex items-center gap-3">
+            <button onclick="closeGame('dice')" class="text-2xl">←</button>
+            <h1 class="text-xl font-black">Dice</h1>
+        </header>
+        <div class="flex-1 flex flex-col items-center justify-center">
+            <div class="upg-circle-wrap mb-6">
+                <svg viewBox="0 0 220 220">
+                    <circle class="upg-circle-bg" cx="110" cy="110" r="100"></circle>
+                    <circle class="upg-circle-prog" id="dice-progress" cx="110" cy="110" r="100" stroke-dasharray="314 628"></circle>
+                </svg>
+                <div class="upg-percent" id="dice-chance">50%</div>
+            </div>
+            <div class="text-center font-bold text-lime mb-4" id="dice-win">Выигрыш ★ 195.00</div>
+            <div id="dice-result" class="text-center text-xl font-bold h-8"></div>
+        </div>
+        <div class="p-4 bg-card rounded-t-3xl border-t border-border">
+            <input type="range" id="dice-slider" min="10" max="90" value="50" class="w-full mb-4">
+            <div class="flex gap-2 mb-4">
+                <div class="flex-1 bg-base rounded-xl p-2 flex items-center border border-border">
+                    <span class="text-lime ml-2">★</span>
+                    <input type="number" id="dice-bet" value="100" class="w-full text-white font-bold num text-right pr-2 bg-transparent outline-none">
+                </div>
+            </div>
+            <button onclick="playDice()" class="w-full bg-lime text-black font-black py-4 rounded-xl text-lg">Крутить</button>
+        </div>
+    </div>
+
+    <!-- 8. ИГРА: UPGRADE -->
+    <div id="screen-upgrade" class="screen absolute inset-0 bg-base z-20">
+        <header class="p-4 flex items-center gap-3">
+            <button onclick="closeGame('upgrade')" class="text-2xl">←</button>
+            <h1 class="text-xl font-black">Upgrade</h1>
+        </header>
+        <div class="flex-1 flex flex-col items-center justify-center">
+            <div class="upg-circle-wrap mb-6">
+                <svg viewBox="0 0 220 220">
+                    <circle class="upg-circle-bg" cx="110" cy="110" r="100"></circle>
+                    <circle class="upg-circle-prog" id="upg-progress" cx="110" cy="110" r="100" stroke-dasharray="314 628"></circle>
+                </svg>
+                <div class="upg-percent" id="upg-chance">50.0%</div>
+            </div>
+            <div id="upg-result" class="text-center text-xl font-bold h-8"></div>
+        </div>
+        <div class="p-4 bg-card rounded-t-3xl border-t border-border">
+            <div class="flex gap-2 mb-4">
+                <div class="flex-1 bg-base rounded-xl p-2 flex items-center border border-border">
+                    <span class="text-lime ml-2">★</span>
+                    <input type="number" id="upg-bet" value="100" class="w-full text-white font-bold num text-right pr-2 bg-transparent outline-none">
+                </div>
+            </div>
+            <div class="flex gap-2 mb-4">
+                <div class="flex-1 bg-base rounded-xl p-2 flex items-center border border-border">
+                    <span class="text-muted ml-2 text-xs">Цель:</span>
+                    <input type="number" id="upg-target" value="200" class="w-full text-white font-bold num text-right pr-2 bg-transparent outline-none">
+                </div>
+            </div>
+            <button onclick="playUpgrade()" class="w-full bg-lime text-black font-black py-4 rounded-xl text-lg">Апгрейд</button>
+        </div>
+    </div>
+
+    <!-- 9. ИГРА: CRASH -->
+    <div id="screen-crash" class="screen absolute inset-0 bg-base z-20">
+        <header class="p-4 flex items-center gap-3">
+            <button onclick="closeGame('crash')" class="text-2xl">←</button>
+            <h1 class="text-xl font-black">Lucky Jet</h1>
+        </header>
+        <div class="crash-chart">
+            <div id="crash-mult" class="crash-mult">x1.00</div>
+        </div>
+        <div class="p-4 bg-card rounded-t-3xl border-t border-border">
+            <button class="w-full bg-lime text-black font-black py-4 rounded-xl text-lg mb-2">Сделать ставку</button>
+            <button class="w-full bg-gray-600 text-white font-bold py-3 rounded-xl">Забрать</button>
+        </div>
+    </div>
+
+    <!-- НИЖНЕЕ МЕНЮ -->
+    <nav class="nav">
+        <button class="nav-item" onclick="switchTab('profile')" id="nav-profile">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Профиль</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('tasks')" id="nav-tasks">
+            <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Задания</span>
+        </button>
+        <button class="nav-item active" onclick="switchTab('games')" id="nav-games">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            <span>Игры</span>
+        </button>
+        <button class="nav-item" onclick="openDeposit()" id="nav-dep">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Пополнить</span>
+        </button>
+        <button class="nav-item" onclick="switchTab('inventory')" id="nav-inventory">
+            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            <span>Рейтинг</span>
+        </button>
+    </nav>
+
+    <!-- МОДАЛКА ПОПОЛНЕНИЯ -->
+    <div id="deposit-modal" class="modal-bg">
+        <div class="modal-content">
+            <h2 class="text-xl font-black mb-4">Пополнение</h2>
+            
+            <div class="grid grid-cols-3 gap-2 mb-4">
+                <div class="deposit-option" onclick="setDepMethod('crypto')">Crypto</div>
+                <div class="deposit-option" onclick="setDepMethod('gift')">Подарки</div>
+                <div class="deposit-option active" onclick="setDepMethod('stars')">⭐ Звезды</div>
+            </div>
+
+            <div class="text-xs text-muted mb-2 text-left">ВЫБЕРИТЕ СУММУ</div>
+            <div class="grid grid-cols-5 gap-2 mb-4">
+                <div class="amount-btn" onclick="setDepAmount(1)">1</div>
+                <div class="amount-btn" onclick="setDepAmount(5)">5</div>
+                <div class="amount-btn active" onclick="setDepAmount(10)">10</div>
+                <div class="amount-btn" onclick="setDepAmount(25)">25</div>
+                <div class="amount-btn" onclick="setDepAmount(100)">100</div>
+            </div>
+            
+            <input type="number" id="custom-amount" placeholder="Другая сумма" class="w-full bg-base border border-border rounded-xl p-3 text-white mb-4 outline-none" oninput="updateCustomAmount(event)">
+            
+            <button class="w-full bg-lime text-black font-black py-4 rounded-xl text-lg mb-2" onclick="payStars()">⭐ ОПЛАТИТЬ ЗВЕЗДАМИ</button>
+            <button class="w-full bg-gray-600 text-white font-bold py-3 rounded-xl" onclick="closeDeposit()">Отмена</button>
+        </div>
+    </div>
+
 </body>
 </html>
