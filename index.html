@@ -7,132 +7,176 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root {
-  --bg: #0B0C13;
-  --card: #151724;
-  --card2: #1E2030;
+  --bg: #06070B;
+  --card: #111320;
+  --card2: #191C2E;
   --purple: #7258F5;
-  --purple-glow: rgba(114, 88, 245, 0.4);
+  --purple-light: #9B84FF;
+  --purple-glow: rgba(114, 88, 245, 0.35);
   --blue: #397BFF;
   --gold: #FFC94A;
   --text: #FFFFFF;
   --hint: #8B8D9E;
-  --nav-h: 70px;
+  --nav-h: 72px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-body { background: var(--bg); color: var(--text); overflow-x: hidden; height: 100vh; display: flex; flex-direction: column; }
+body { 
+  background: var(--bg); 
+  color: var(--text); 
+  overflow-x: hidden; 
+  height: 100vh; 
+  display: flex; 
+  flex-direction: column; 
+  position: relative;
+}
+
+/* АНИМИРОВАННЫЙ ФОН */
+.bg-aurora {
+  position: fixed;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle at 50% 50%, rgba(114,88,245,0.12) 0%, transparent 40%),
+              radial-gradient(circle at 80% 20%, rgba(57,123,255,0.08) 0%, transparent 30%);
+  animation: rotate-bg 30s linear infinite;
+  z-index: -2;
+  pointer-events: none;
+}
+@keyframes rotate-bg { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image: 
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 80%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, black 20%, transparent 80%);
+}
 
 /* INTRO */
-#intro { position: fixed; inset: 0; background: radial-gradient(circle at 50% 40%, #1A153A 0%, var(--bg) 70%); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.4s ease; }
-.crown-wrap { position: relative; margin-bottom: 24px; animation: float 3s ease-in-out infinite; display: flex; justify-content: center; }
-.crown-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 150px; height: 150px; background: var(--purple-glow); filter: blur(40px); border-radius: 50%; z-index: -1; }
-.crown-svg { width: 100px; height: 100px; filter: drop-shadow(0 0 20px var(--purple)); }
-.intro-title { font-size: 36px; font-weight: 900; letter-spacing: -1px; background: linear-gradient(90deg, #fff, var(--hint)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
-.intro-sub { font-size: 12px; letter-spacing: 4px; color: var(--purple); text-transform: uppercase; font-weight: 700; margin-bottom: 50px; }
-.btn-enter { background: linear-gradient(90deg, var(--purple), var(--blue)); border: none; color: #fff; padding: 18px 48px; border-radius: 16px; font-size: 16px; font-weight: 800; box-shadow: 0 8px 30px var(--purple-glow); transition: transform 0.2s; }
-.btn-enter:active { transform: scale(0.95); }
-@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+#intro { position: fixed; inset: 0; background: rgba(6,7,11,0.85); backdrop-filter: blur(20px); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; transition: opacity 0.5s ease; }
+.crown-wrap { position: relative; margin-bottom: 30px; animation: float 4s ease-in-out infinite; display: flex; justify-content: center; }
+.crown-glow { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 180px; height: 180px; background: var(--purple-glow); filter: blur(50px); border-radius: 50%; z-index: -1; }
+.crown-svg { width: 120px; height: 120px; filter: drop-shadow(0 0 25px var(--purple)); }
+.intro-title { font-size: 42px; font-weight: 900; letter-spacing: -1.5px; background: linear-gradient(180deg, #fff 0%, #A6A8C0 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+.intro-sub { font-size: 13px; letter-spacing: 5px; color: var(--purple-light); text-transform: uppercase; font-weight: 800; margin-bottom: 60px; }
+.btn-enter { background: linear-gradient(90deg, var(--purple), var(--blue)); border: none; color: #fff; padding: 20px 56px; border-radius: 20px; font-size: 17px; font-weight: 900; box-shadow: 0 10px 40px var(--purple-glow); transition: transform 0.2s, box-shadow 0.2s; }
+.btn-enter:active { transform: scale(0.95); box-shadow: 0 5px 20px var(--purple-glow); }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
 
 /* APP */
-#app { display: none; flex-direction: column; height: 100%; opacity: 0; transition: opacity 0.4s ease; }
+#app { display: none; flex-direction: column; height: 100%; opacity: 0; transition: opacity 0.5s ease; }
 #app.active { display: flex; opacity: 1; }
 
 /* TOP BAR */
-.top-bar { display: flex; align-items: center; justify-content: space-between; padding: calc(12px + var(--safe-t)) 16px 12px; }
+.top-bar { display: flex; align-items: center; justify-content: space-between; padding: calc(16px + var(--safe-t)) 20px 16px; position: sticky; top: 0; z-index: 50; background: linear-gradient(180deg, var(--bg) 50%, transparent 100%); }
 .logo-area { display: flex; flex-direction: column; }
-.logo-main { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 900; letter-spacing: -0.5px; }
-.logo-icon { width: 24px; height: 24px; }
-.online { font-size: 11px; color: #34C759; display: flex; align-items: center; gap: 4px; margin-top: 2px; font-weight: 600; }
-.online::before { content: ""; width: 6px; height: 6px; background: #34C759; border-radius: 50%; box-shadow: 0 0 6px #34C759; }
-.balance-area { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); padding: 8px 14px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; }
-.balance-area span { color: var(--gold); }
-.balance-area .plus { background: var(--card2); width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--hint); margin-left: 4px; }
-.avatar { width: 36px; height: 36px; border-radius: 50%; background: #333; border: 2px solid var(--purple); }
+.logo-main { display: flex; align-items: center; gap: 8px; font-size: 22px; font-weight: 900; letter-spacing: -0.5px; }
+.logo-icon { width: 28px; height: 28px; filter: drop-shadow(0 0 8px rgba(255,201,74,0.5)); }
+.balance-area { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); padding: 10px 16px; border-radius: 24px; display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+.balance-area span { color: var(--gold); text-shadow: 0 0 10px rgba(255,201,74,0.3); }
+.balance-area .plus { background: var(--card2); width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--hint); margin-left: 4px; transition: 0.2s; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: #222; border: 2px solid var(--purple); box-shadow: 0 0 15px var(--purple-glow); }
 
 /* CONTENT */
-.pages { flex: 1; overflow-y: auto; padding-bottom: calc(var(--nav-h) + var(--safe-b) + 20px); }
-.page { display: none; padding: 0 16px; animation: slideUp 0.3s ease; }
+.pages { flex: 1; overflow-y: auto; padding-bottom: calc(var(--nav-h) + var(--safe-b) + 24px); }
+.page { display: none; padding: 0 20px; animation: slideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .page.active { display: block; }
-@keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-/* LIVE FEED */
-.live-feed { display: flex; align-items: center; gap: 12px; background: var(--card); border-radius: 16px; padding: 10px 14px; margin-bottom: 20px; overflow-x: auto; white-space: nowrap; border: 1px solid rgba(255,255,255,0.03); }
-.live-badge { background: var(--purple); color: #fff; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 8px; }
-.live-item { display: flex; align-items: center; gap: 8px; font-size: 13px; border-right: 1px solid rgba(255,255,255,0.1); padding-right: 12px; }
-.live-item:last-child { border: none; }
-.live-av { width: 24px; height: 24px; border-radius: 50%; background: #444; }
-.live-name { color: var(--hint); font-weight: 600; }
-.live-mult { color: var(--purple); font-weight: 700; }
-.live-win { color: var(--gold); font-weight: 700; display: flex; align-items: center; gap: 4px; }
+@keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
 
 /* BANNER */
-.banner { background: linear-gradient(135deg, #1E1843, #2A205A); border-radius: 24px; padding: 24px 20px; position: relative; overflow: hidden; margin-bottom: 24px; border: 1px solid rgba(114, 88, 245, 0.3); }
-.banner::before { content: ""; position: absolute; right: -30px; top: -30px; width: 150px; height: 150px; background: radial-gradient(circle, rgba(114, 88, 245, 0.4) 0%, transparent 70%); filter: blur(20px); }
-.banner-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
-.banner-mult { font-size: 52px; font-weight: 900; margin-bottom: 8px; letter-spacing: -2px; }
-.banner-time { font-size: 13px; color: var(--hint); background: rgba(0,0,0,0.4); display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 12px; }
-.rocket-svg { position: absolute; right: -10px; bottom: 20px; width: 120px; height: 120px; filter: drop-shadow(0 0 15px var(--purple)); transform: rotate(15deg); }
+.banner { background: linear-gradient(135deg, #1A1538, #2D1F6B); border-radius: 28px; padding: 28px 24px; position: relative; overflow: hidden; margin-bottom: 28px; border: 1px solid rgba(114, 88, 245, 0.2); box-shadow: 0 15px 35px rgba(0,0,0,0.3); }
+.banner::before { content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; background: radial-gradient(circle, rgba(114, 88, 245, 0.5) 0%, transparent 60%); filter: blur(30px); pointer-events: none; }
+.banner::after { content: ""; position: absolute; left: -20px; bottom: -20px; width: 100px; height: 100px; background: radial-gradient(circle, rgba(57, 123, 255, 0.3) 0%, transparent 70%); filter: blur(20px); pointer-events: none; }
+.banner-title { font-size: 15px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; color: #E5E5E5; text-transform: uppercase; letter-spacing: 1px; }
+.banner-main { font-size: 28px; font-weight: 900; line-height: 1.2; margin-bottom: 20px; z-index: 1; position: relative; }
+.banner-btn { background: linear-gradient(90deg, var(--purple), var(--blue)); color: #fff; border: none; padding: 14px 24px; border-radius: 16px; font-size: 14px; font-weight: 800; box-shadow: 0 8px 20px var(--purple-glow); position: relative; z-index: 1; }
+.banner-btn:active { transform: scale(0.98); }
 
 /* GAMES GRID */
-h2 { font-size: 24px; font-weight: 900; margin-bottom: 16px; letter-spacing: -0.5px; }
-.game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.game-card { background: var(--card); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.04); position: relative; overflow: hidden; transition: transform 0.1s; }
-.game-card:active { transform: scale(0.97); }
-.gc-badge { font-size: 10px; color: #34C759; display: flex; align-items: center; gap: 4px; font-weight: 600; margin-bottom: 12px; }
-.gc-badge::before { content: ""; width: 6px; height: 6px; background: #34C759; border-radius: 50%; }
-.gc-title { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
-.gc-desc { font-size: 12px; color: var(--hint); line-height: 1.3; margin-bottom: 16px; flex: 1; }
-.gc-btn { background: var(--purple); color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; width: 100%; }
-.gc-img { position: absolute; right: -10px; bottom: -10px; width: 100px; height: 100px; opacity: 0.8; pointer-events: none; filter: drop-shadow(0 0 10px rgba(0,0,0,0.5)); }
+h2 { font-size: 26px; font-weight: 900; margin-bottom: 20px; letter-spacing: -0.5px; display: flex; align-items: center; gap: 10px; }
+h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0.1), transparent); margin-left: 10px; }
+.game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.game-card { background: var(--card); border-radius: 24px; padding: 18px; display: flex; flex-direction: column; border: 1px solid rgba(255,255,255,0.04); position: relative; overflow: hidden; transition: transform 0.15s; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+.game-card:active { transform: scale(0.96); }
+.gc-title { font-size: 22px; font-weight: 900; margin-bottom: 4px; letter-spacing: -0.5px; z-index: 1; }
+.gc-desc { font-size: 12px; color: var(--hint); line-height: 1.4; margin-bottom: 20px; flex: 1; font-weight: 500; z-index: 1; }
+.gc-btn { background: rgba(255,255,255,0.08); color: #fff; border: none; padding: 12px 16px; border-radius: 14px; font-size: 14px; font-weight: 800; display: flex; justify-content: space-between; align-items: center; width: 100%; transition: 0.2s; z-index: 1; }
+.game-card:active .gc-btn { background: var(--purple); }
+.gc-img { position: absolute; right: -15px; bottom: -15px; width: 110px; height: 110px; opacity: 0.9; pointer-events: none; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.6)); transform: rotate(10deg); transition: transform 0.3s; }
+.game-card:active .gc-img { transform: rotate(0deg) scale(1.05); }
 .gc-upgrader { background: linear-gradient(135deg, #1A1538, #2D1F6B); }
 .gc-crash { background: linear-gradient(135deg, #151A38, #1E256B); }
 .gc-case { background: linear-gradient(135deg, #2D1A3A, #4A1F6B); }
 .gc-duel { background: linear-gradient(135deg, #1B1538, #3A1F6B); }
 
 /* NAV BAR */
-.nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b); background: rgba(11, 12, 19, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); display: flex; border-top: 1px solid rgba(255,255,255,0.05); z-index: 100; }
-.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--hint); font-size: 10px; font-weight: 600; transition: color 0.2s; background: none; border: none; }
-.nav-icon { font-size: 22px; margin-bottom: 2px; }
-.nav-btn.active { color: var(--purple); }
-.nav-btn.active .nav-icon { filter: drop-shadow(0 0 8px var(--purple-glow)); }
+.nav-bar { position: fixed; bottom: 0; left: 0; right: 0; height: calc(var(--nav-h) + var(--safe-b)); padding-bottom: var(--safe-b); background: rgba(6, 7, 11, 0.85); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); display: flex; border-top: 1px solid rgba(255,255,255,0.06); z-index: 100; }
+.nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--hint); font-size: 10px; font-weight: 700; transition: color 0.2s; background: none; border: none; text-transform: uppercase; letter-spacing: 0.5px; }
+.nav-icon { font-size: 24px; margin-bottom: 2px; transition: transform 0.2s; }
+.nav-btn.active { color: var(--purple-light); }
+.nav-btn.active .nav-icon { filter: drop-shadow(0 0 10px var(--purple-glow)); transform: translateY(-2px); }
 
-/* UPGRADER GAME */
-.game-screen { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; flex-direction: column; padding: calc(16px + var(--safe-t)) 16px calc(16px + var(--safe-b)); transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+/* GAME SCREENS */
+.game-screen { position: fixed; inset: 0; background: var(--bg); z-index: 1000; display: flex; flex-direction: column; padding: calc(16px + var(--safe-t)) 20px calc(16px + var(--safe-b)); transform: translateY(100%); transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .game-screen.active { transform: translateY(0); }
-.gs-header { display: flex; align-items: center; margin-bottom: 20px; }
-.back-btn { background: var(--card); border: none; color: #fff; width: 40px; height: 40px; border-radius: 12px; font-size: 20px; display: flex; align-items: center; justify-content: center; }
-.gs-title { font-size: 18px; font-weight: 800; flex: 1; text-align: center; margin-right: 40px; }
+.gs-header { display: flex; align-items: center; margin-bottom: 30px; }
+.back-btn { background: var(--card); border: none; color: #fff; width: 44px; height: 44px; border-radius: 14px; font-size: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+.back-btn:active { transform: scale(0.9); }
+.gs-title { font-size: 20px; font-weight: 900; flex: 1; text-align: center; margin-right: 44px; letter-spacing: -0.5px; }
 
-/* UPGRADER SPECIFIC */
+/* UPGRADER */
 .upgrader-area { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.circle-wrap { position: relative; width: 240px; height: 240px; margin-bottom: 30px; }
-.circle-svg { transform: rotate(-90deg); width: 100%; height: 100%; }
-.circle-bg { fill: none; stroke: var(--card2); stroke-width: 12; }
-.circle-progress { fill: none; stroke: var(--purple); stroke-width: 12; stroke-linecap: round; stroke-dasharray: 691; stroke-dashoffset: 100; transition: stroke-dashoffset 0.8s ease, stroke 0.3s; }
-.circle-inner { position: absolute; inset: 12px; background: radial-gradient(circle, #1A1538 0%, var(--bg) 100%); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.05); }
-.prob-text { font-size: 42px; font-weight: 900; color: #fff; line-height: 1; margin-bottom: 4px; }
-.prob-label { font-size: 12px; color: var(--hint); text-transform: uppercase; letter-spacing: 1px; font-weight: 700; }
+.circle-wrap { position: relative; width: 260px; height: 260px; margin-bottom: 40px; }
+.circle-svg { transform: rotate(-90deg); width: 100%; height: 100%; filter: drop-shadow(0 0 20px rgba(114,88,245,0.2)); }
+.circle-bg { fill: none; stroke: var(--card2); stroke-width: 14; }
+.circle-progress { fill: none; stroke: var(--purple); stroke-width: 14; stroke-linecap: round; stroke-dasharray: 691; stroke-dashoffset: 100; transition: stroke-dashoffset 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), stroke 0.4s; }
+.circle-inner { position: absolute; inset: 16px; background: radial-gradient(circle, #1A1538 0%, var(--bg) 100%); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid rgba(255,255,255,0.03); box-shadow: inset 0 0 30px rgba(0,0,0,0.5); }
+.prob-text { font-size: 52px; font-weight: 900; color: #fff; line-height: 1; margin-bottom: 6px; text-shadow: 0 0 20px rgba(255,255,255,0.2); }
+.prob-label { font-size: 12px; color: var(--hint); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 800; }
 
 /* MULTIPLIERS */
-.mult-row { display: flex; gap: 10px; width: 100%; margin-bottom: 24px; }
-.mult-btn { flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,0.05); padding: 14px 10px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; gap: 4px; color: #fff; transition: 0.2s; }
-.mult-btn.active { background: var(--purple); border-color: var(--purple); box-shadow: 0 4px 15px var(--purple-glow); }
-.mult-val { font-size: 20px; font-weight: 900; }
-.mult-prob { font-size: 11px; opacity: 0.7; font-weight: 600; }
+.mult-row { display: flex; gap: 12px; width: 100%; margin-bottom: 30px; }
+.mult-btn { flex: 1; background: var(--card); border: 1px solid rgba(255,255,255,0.05); padding: 16px 10px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; color: #fff; transition: 0.2s; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+.mult-btn.active { background: linear-gradient(180deg, var(--purple), #4B36B8); border-color: var(--purple); box-shadow: 0 8px 25px var(--purple-glow); transform: translateY(-2px); }
+.mult-val { font-size: 22px; font-weight: 900; }
+.mult-prob { font-size: 11px; opacity: 0.8; font-weight: 700; }
 
 /* ITEMS */
-.item-select { display: flex; gap: 10px; overflow-x: auto; width: 100%; padding-bottom: 10px; margin-bottom: 20px; }
-.item-card { flex: 0 0 80px; height: 80px; background: var(--card); border: 1px solid rgba(255,255,255,0.05); border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 36px; transition: 0.2s; }
-.item-card.active { border-color: var(--gold); background: rgba(255, 201, 74, 0.1); box-shadow: 0 0 15px rgba(255, 201, 74, 0.2); }
+.item-select { display: flex; gap: 12px; overflow-x: auto; width: 100%; padding-bottom: 10px; margin-bottom: 20px; }
+.item-select::-webkit-scrollbar { display: none; }
+.item-card { flex: 0 0 90px; height: 90px; background: var(--card); border: 2px solid rgba(255,255,255,0.05); border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 40px; transition: 0.2s; }
+.item-card.active { border-color: var(--gold); background: rgba(255, 201, 74, 0.08); box-shadow: 0 0 20px rgba(255, 201, 74, 0.15); transform: scale(1.05); }
+
+/* CRASH GAME */
+.crash-area { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 50% 80%, rgba(114,88,245,0.1) 0%, transparent 60%); border-radius: 24px; border: 1px solid rgba(255,255,255,0.03); margin-bottom: 20px; }
+.crash-mult { font-size: 72px; font-weight: 900; color: var(--purple); font-variant-numeric: tabular-nums; z-index: 10; text-shadow: 0 0 30px var(--purple-glow); transition: color 0.3s; }
+.crash-mult.crashed { color: #ff4444; text-shadow: 0 0 30px rgba(255,68,68,0.5); }
+.rocket { position: absolute; font-size: 40px; bottom: 10%; left: 10%; transition: transform 0.1s linear, opacity 0.3s; z-index: 5; transform-origin: center; filter: drop-shadow(0 0 10px rgba(255,255,255,0.3)); }
+.rocket.crashed { filter: drop-shadow(0 0 15px #ff4444) grayscale(1); opacity: 0; transform: scale(0) !important; }
+.crash-path { position: absolute; bottom: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+.crash-path path { fill: none; stroke: var(--purple); stroke-width: 4; filter: drop-shadow(0 0 10px var(--purple)); transition: stroke 0.3s; }
+.crash-path.crashed path { stroke: #ff4444; filter: drop-shadow(0 0 10px #ff4444); }
 
 /* MAIN ACTION BTN */
-.btn-action { width: 100%; background: linear-gradient(90deg, var(--purple), var(--blue)); color: #fff; border: none; padding: 20px; border-radius: 20px; font-size: 18px; font-weight: 800; box-shadow: 0 8px 25px var(--purple-glow); display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.1s; margin-top: auto; }
-.btn-action:active { transform: scale(0.98); }
+.btn-action { width: 100%; background: linear-gradient(90deg, var(--purple), var(--blue)); color: #fff; border: none; padding: 22px; border-radius: 22px; font-size: 18px; font-weight: 900; box-shadow: 0 10px 30px var(--purple-glow); display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.15s; margin-top: auto; letter-spacing: 0.5px; }
+.btn-action:active { transform: scale(0.97); box-shadow: 0 5px 15px var(--purple-glow); }
 .btn-action:disabled { opacity: 0.5; pointer-events: none; }
+
+/* TOAST */
+.toast { position: fixed; top: 30px; left: 50%; transform: translateX(-50%) translateY(-100px); background: rgba(17, 19, 32, 0.95); backdrop-filter: blur(10px); padding: 14px 28px; border-radius: 30px; font-size: 15px; font-weight: 800; z-index: 2000; transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); box-shadow: 0 15px 35px rgba(0,0,0,0.4); border: 1px solid var(--purple); color: #fff; }
+.toast.show { transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
+
+<!-- ФОН -->
+<div class="bg-aurora"></div>
+<div class="bg-grid"></div>
 
 <!-- INTRO -->
 <div id="intro">
@@ -165,10 +209,9 @@ h2 { font-size: 24px; font-weight: 900; margin-bottom: 16px; letter-spacing: -0.
         <svg class="logo-icon" viewBox="0 0 100 100" fill="none"><path d="M20 70 L20 40 L40 55 L50 25 L60 55 L80 40 L80 70 Z" fill="#FFC94A"/><rect x="15" y="70" width="70" height="10" rx="4" fill="#D4A32D"/></svg>
         CrashRoyal
       </div>
-      <div class="online">1 248 онлайн</div>
     </div>
     <div class="balance-area">
-      <span id="uiBalance">2 750</span>
+      <span id="uiBalance">0</span>
       <div class="plus">+</div>
     </div>
     <div class="avatar" id="userAvatar"></div>
@@ -177,47 +220,33 @@ h2 { font-size: 24px; font-weight: 900; margin-bottom: 16px; letter-spacing: -0.
   <div class="pages">
     <!-- GAMES PAGE -->
     <div class="page active" id="page-games">
-      <div class="live-feed">
-        <div class="live-badge">LIVE</div>
-        <div class="live-item">
-          <div class="live-av"></div>
-          <div class="live-name">daniel</div>
-          <div class="live-mult">2.05x</div>
-          <div class="live-win">🪙 1 000</div>
-        </div>
-        <div class="live-item">
-          <div class="live-av"></div>
-          <div class="live-name">lunix</div>
-          <div class="live-mult">5.12x</div>
-          <div class="live-win">🪙 500</div>
-        </div>
+      <div class="banner">
+        <div class="banner-title">✨ Новый сезон</div>
+        <div class="banner-main">Забирай бонусы<br>и поднимай уровень</div>
+        <button class="banner-btn" onclick="switchTab('bonuses', document.querySelectorAll('.nav-btn')[3])">Забрать бонус</button>
       </div>
 
       <h2>Игры</h2>
       <div class="game-grid">
         <div class="game-card gc-upgrader" onclick="openGame('upgrader')">
-          <div class="gc-badge">1.7k играют</div>
           <div class="gc-title">Upgrader</div>
           <div class="gc-desc">Улучши предмет и забери больше!</div>
           <button class="gc-btn">Играть <span>›</span></button>
           <svg class="gc-img" viewBox="0 0 100 100" fill="none"><path d="M20 50 L50 20 L80 50 M20 70 L50 40 L80 70" stroke="#FFC94A" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <div class="game-card gc-crash" onclick="openGame('crash')">
-          <div class="gc-badge">3.1k играют</div>
           <div class="gc-title">Crash</div>
           <div class="gc-desc">Умножай свои шансы!</div>
           <button class="gc-btn">Играть <span>›</span></button>
           <svg class="gc-img" viewBox="0 0 100 100" fill="none"><path d="M50 10 L70 40 L60 40 L60 80 L40 80 L40 40 L30 40 Z" fill="#fff"/><circle cx="50" cy="55" r="6" fill="#397BFF"/></svg>
         </div>
         <div class="game-card gc-case" onclick="openGame('case')">
-          <div class="gc-badge">2.4k играют</div>
           <div class="gc-title">Case</div>
           <div class="gc-desc">Открывай кейсы и получай награды!</div>
           <button class="gc-btn">Играть <span>›</span></button>
           <svg class="gc-img" viewBox="0 0 100 100" fill="none"><rect x="20" y="40" width="60" height="40" rx="8" fill="#FFC94A"/><path d="M20 45 Q50 20 80 45" stroke="#FFC94A" stroke-width="8" fill="none"/></svg>
         </div>
         <div class="game-card gc-duel" onclick="openGame('duel')">
-          <div class="gc-badge">967 играют</div>
           <div class="gc-title">Royal Duel</div>
           <div class="gc-desc">Сражайся с другими игроками!</div>
           <button class="gc-btn">Играть <span>›</span></button>
@@ -231,21 +260,29 @@ h2 { font-size: 24px; font-weight: 900; margin-bottom: 16px; letter-spacing: -0.
       <h2>Кейсы</h2>
       <div class="banner" style="background: linear-gradient(135deg, #2D1A3A, #4A1F6B);">
         <div class="banner-title">👑 Royal Case Battle</div>
-        <div style="font-size:14px; color:var(--hint); margin-bottom:16px;">Собери коллекцию эксклюзивных предметов.</div>
-        <button class="btn-action" style="padding:12px; font-size:14px; width:auto;">Открыть кейс</button>
+        <div class="banner-main">Собери коллекцию<br>эксклюзивных предметов</div>
+        <button class="banner-btn" onclick="showToast('В разработке')">Открыть кейс</button>
       </div>
     </div>
 
     <!-- TASKS PAGE -->
     <div class="page" id="page-tasks">
       <h2>Задания</h2>
-      <div style="background:var(--card); border-radius:20px; padding:16px; margin-bottom:12px; display:flex; align-items:center; gap:12px;">
-        <div style="font-size:30px;">🚀</div>
+      <div style="background:var(--card); border-radius:24px; padding:20px; margin-bottom:16px; display:flex; align-items:center; gap:16px; border:1px solid rgba(255,255,255,0.04);">
+        <div style="font-size:36px; background:rgba(114,88,245,0.15); width:60px; height:60px; border-radius:16px; display:flex; align-items:center; justify-content:center;">🚀</div>
         <div style="flex:1;">
-          <div style="font-weight:700; font-size:16px;">Первый запуск</div>
-          <div style="font-size:12px; color:var(--hint);">Сыграйте в любую игру</div>
+          <div style="font-weight:800; font-size:17px; margin-bottom:4px;">Первый запуск</div>
+          <div style="font-size:13px; color:var(--hint);">Сыграйте в любую игру</div>
         </div>
-        <div style="color:var(--gold); font-weight:800;">+500 🪙</div>
+        <div style="color:var(--gold); font-weight:900; font-size:16px;">+500 🪙</div>
+      </div>
+      <div style="background:var(--card); border-radius:24px; padding:20px; display:flex; align-items:center; gap:16px; border:1px solid rgba(255,255,255,0.04);">
+        <div style="font-size:36px; background:rgba(57,123,255,0.15); width:60px; height:60px; border-radius:16px; display:flex; align-items:center; justify-content:center;">👥</div>
+        <div style="flex:1;">
+          <div style="font-weight:800; font-size:17px; margin-bottom:4px;">Пригласи друга</div>
+          <div style="font-size:13px; color:var(--hint);">Зови друга и получай монеты</div>
+        </div>
+        <div style="color:var(--gold); font-weight:900; font-size:16px;">+5000 🪙</div>
       </div>
     </div>
 
@@ -253,16 +290,15 @@ h2 { font-size: 24px; font-weight: 900; margin-bottom: 16px; letter-spacing: -0.
     <div class="page" id="page-bonuses">
       <h2>Бонусы</h2>
       <div class="banner" style="background: linear-gradient(135deg, #1E1843, #2A205A);">
-        <div class="banner-title">Пригласи друга</div>
-        <div style="font-size:14px; color:var(--hint); margin-bottom:16px;">Получи 5000 монет за каждого друга.</div>
-        <button class="btn-action" style="padding:12px; font-size:14px; width:auto;" id="refBtn">Пригласить</button>
+        <div class="banner-title">🎁 Ежедневный бонус</div>
+        <div class="banner-main">Забери свои монеты<br>прямо сейчас</div>
+        <button class="banner-btn" onclick="claimBonus()">Забрать бонус</button>
       </div>
-      <div style="background:var(--card); border-radius:20px; padding:16px; display:flex; align-items:center; justify-content:space-between;">
-        <div>
-          <div style="font-weight:700; font-size:16px;">Ежедневный бонус</div>
-          <div style="font-size:12px; color:var(--hint);">Раз в 24 часа</div>
-        </div>
-        <button class="gc-btn" style="width:auto; padding:8px 16px;" onclick="claimBonus()">Забрать</button>
+
+      <div class="banner" style="background: linear-gradient(135deg, #151724, #191C2E); border-color: rgba(255,255,255,0.05);">
+        <div class="banner-title">👥 Рефералка</div>
+        <div class="banner-main">Получи 5000 монет<br>за друга</div>
+        <button class="banner-btn" id="refBtn" style="background:var(--card2); box-shadow:none;">Пригласить</button>
       </div>
     </div>
   </div>
@@ -313,8 +349,12 @@ h2 { font-size: 24px; font-weight: 900; margin-bottom: 16px; letter-spacing: -0.
     <button class="back-btn" onclick="closeGame('crash')">←</button>
     <div class="gs-title">Crash</div>
   </div>
-  <div class="upgrader-area">
-    <div style="font-size:64px; font-weight:900; color:var(--purple); margin-bottom:20px;" id="crashMult">1.00x</div>
+  <div class="crash-area" id="crashArea">
+    <svg class="crash-path" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path id="crashPath" d="M 0 100 Q 50 100 100 0"></path>
+    </svg>
+    <div class="rocket" id="rocket">🚀</div>
+    <div class="crash-mult" id="crashMult">1.00x</div>
   </div>
   <button class="btn-action" id="crashBtn" onclick="crashAction()">Сделать ставку</button>
 </div>
@@ -322,16 +362,16 @@ h2 { font-size: 24px; font-weight: 900; margin-bottom: 16px; letter-spacing: -0.
 <div class="toast" id="toast"></div>
 
 <script>
-const API_BASE = "https://crashroyal-bot.onrender.com"; // ЗАМЕНИ НА СВОЙ URL ОТ RENDER/NGROK
+const API_BASE = "https://crashroyal-bot.onrender.com"; // Твой URL от Render
 const tg = window.Telegram?.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
 
 let state = { balance: 0, wins: 0, losses: 0, name: "Игрок" };
-let currentGame = null;
 let gameInterval = null;
 let currentMult = 2;
 let isCrashed = true;
 let crashMultVal = 1.0;
+let currentBet = 100;
 
 function fmt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
 
@@ -366,7 +406,6 @@ function showToast(msg) {
 }
 
 async function loadProfile() {
-  if (!API_BASE || API_BASE.includes("ВСТАВЬ")) return;
   const res = await apiFetch("/api/profile");
   if (res) { state = res; updateUI(); }
 }
@@ -374,7 +413,11 @@ async function loadProfile() {
 async function claimBonus() {
   if (tg) tg.HapticFeedback.impactOccurred('medium');
   const res = await apiFetch("/api/bonus", {});
-  if (res) { state.balance = res.balance; updateUI(); showToast(`🎁 +${fmt(res.amount)} монет!`); }
+  if (res) { 
+    state.balance = res.balance; 
+    updateUI(); 
+    showToast(`🎁 +${fmt(res.amount)} монет!`); 
+  }
 }
 
 function switchTab(tab, btn) {
@@ -396,7 +439,7 @@ function closeGame(game) {
   if (gameInterval) clearInterval(gameInterval);
 }
 
-// UPGRADER LOGIC
+// UPGRADER
 function setMult(mult, prob, el) {
   if (tg) tg.HapticFeedback.impactOccurred('light');
   currentMult = mult;
@@ -426,7 +469,6 @@ async function upgradeAction() {
   btn.disabled = true;
   btn.textContent = "Загрузка...";
   
-  // Здесь должен быть запрос к API, но для теста мы используем заглушку
   await new Promise(r => setTimeout(r, 1000));
   const success = Math.random() * 100 < (currentMult === 2 ? 85.3 : currentMult === 5 ? 45 : 22);
   
@@ -442,39 +484,76 @@ async function upgradeAction() {
   btn.textContent = "🚀 Улучшить";
 }
 
-// CRASH LOGIC
+// CRASH
 async function crashAction() {
   const btn = document.getElementById('crashBtn');
+  const multText = document.getElementById('crashMult');
+  const rocket = document.getElementById('rocket');
+  const path = document.getElementById('crashPath');
+  const area = document.getElementById('crashArea');
+
   if (isCrashed) {
     btn.textContent = "Забрать";
     isCrashed = false;
     crashMultVal = 1.0;
-    document.getElementById('crashMult').style.color = "var(--green)";
-    const crashPoint = 1.5 + Math.random() * 4; // заглушка
+    multText.className = "crash-mult";
+    multText.textContent = "1.00x";
+    rocket.className = "rocket";
+    path.style.transition = "none";
+    path.setAttribute('d', 'M 0 100 Q 50 100 100 0');
+    path.style.strokeDasharray = "0, 1000";
+    path.style.strokeDashoffset = "0";
+    
+    // Начало анимации
+    const crashPoint = 1.5 + Math.random() * 4;
     
     if (gameInterval) clearInterval(gameInterval);
     gameInterval = setInterval(() => {
       if (isCrashed) return;
-      crashMultVal += 0.05;
+      crashMultVal += 0.02;
+      
       if (crashMultVal >= crashPoint) {
         crashMultVal = crashPoint;
         isCrashed = true;
         clearInterval(gameInterval);
-        document.getElementById('crashMult').textContent = "КРАШ " + crashPoint.toFixed(2) + "x";
-        document.getElementById('crashMult').style.color = "#ff4444";
+        
+        // Анимация проигрыша
+        multText.textContent = "КРАШ " + crashPoint.toFixed(2) + "x";
+        multText.className = "crash-mult crashed";
+        rocket.className = "rocket crashed";
+        area.classList.add("crashed");
         btn.textContent = "Играть";
         if (tg) tg.HapticFeedback.notificationOccurred('error');
         showToast("💥 Краш! Ты проиграл");
+        
+        setTimeout(() => { area.classList.remove("crashed"); }, 1000);
       } else {
-        document.getElementById('crashMult').textContent = crashMultVal.toFixed(2) + "x";
+        multText.textContent = crashMultVal.toFixed(2) + "x";
+        
+        // Анимация полета
+        const progress = Math.min(1, (crashMultVal - 1) / 5);
+        const rocketX = 10 + progress * 70;
+        const rocketY = 80 - progress * 60;
+        rocket.style.left = rocketX + "%";
+        rocket.style.bottom = rocketY + "%";
+        
+        // Рисуем линию
+        const curveX = 50 + (progress * 50);
+        const curveY = 100 - (progress * 100);
+        path.setAttribute('d', `M 0 100 Q ${progress*100} 100 ${curveX} ${curveY}`);
       }
     }, 100);
   } else {
+    // Кэшаут (победа)
     isCrashed = true;
     clearInterval(gameInterval);
     btn.textContent = "Играть";
+    
+    // Анимация победы
+    multText.style.color = "var(--gold)";
+    multText.textContent = "ЗАБРАНО " + crashMultVal.toFixed(2) + "x";
     showToast(`💰 Забрано на ${crashMultVal.toFixed(2)}x`);
-    document.getElementById('crashMult').style.color = "var(--purple)";
+    if (tg) tg.HapticFeedback.notificationOccurred('success');
   }
 }
 
