@@ -3,10 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>CrashRoyal | Premium Mini App</title>
+    <title>CrashRoyal</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
+        /* Встроенный CSS вместо Tailwind */
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
         
         :root {
@@ -20,24 +20,126 @@
             --purple: #8b5cf6;
         }
 
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-base);
             color: var(--text-main);
-            margin: 0;
-            padding: 0;
             overflow: hidden;
             user-select: none;
             -webkit-tap-highlight-color: transparent;
             height: 100vh;
             height: 100dvh;
+            display: flex;
+            flex-direction: column;
         }
 
         ::-webkit-scrollbar { display: none; }
-        .scrollable { -ms-overflow-style: none; scrollbar-width: none; }
+        .scrollable { -ms-overflow-style: none; scrollbar-width: none; overflow-y: auto; }
         .num { font-variant-numeric: tabular-nums; }
 
-        /* Анимации */
+        /* Утилиты */
+        .flex { display: flex; }
+        .flex-col { flex-direction: column; }
+        .flex-1 { flex: 1; }
+        .flex-none { flex: none; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .justify-around { justify-content: space-around; }
+        .gap-1 { gap: 4px; }
+        .gap-2 { gap: 8px; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .p-2 { padding: 8px; }
+        .p-3 { padding: 12px; }
+        .p-4 { padding: 16px; }
+        .p-6 { padding: 24px; }
+        .px-2 { padding-left: 8px; padding-right: 8px; }
+        .px-3 { padding-left: 12px; padding-right: 12px; }
+        .px-4 { padding-left: 16px; padding-right: 16px; }
+        .py-1 { padding-top: 4px; padding-bottom: 4px; }
+        .py-2 { padding-top: 8px; padding-bottom: 8px; }
+        .py-3 { padding-top: 12px; padding-bottom: 12px; }
+        .py-4 { padding-top: 16px; padding-bottom: 16px; }
+        .pt-4 { padding-top: 16px; }
+        .pb-2 { padding-bottom: 8px; }
+        .pb-24 { padding-bottom: 96px; }
+        .mb-1 { margin-bottom: 4px; }
+        .mb-2 { margin-bottom: 8px; }
+        .mb-3 { margin-bottom: 12px; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-6 { margin-bottom: 24px; }
+        .mt-4 { margin-top: 16px; }
+        .mt-6 { margin-top: 24px; }
+        .mt-8 { margin-top: 32px; }
+        .w-full { width: 100%; }
+        .w-8 { width: 32px; }
+        .w-10 { width: 40px; }
+        .w-16 { width: 64px; }
+        .w-20 { width: 80px; }
+        .h-8 { height: 32px; }
+        .h-10 { height: 40px; }
+        .h-16 { height: 64px; }
+        .h-20 { height: 80px; }
+        .h-full { height: 100%; }
+        .rounded-full { border-radius: 9999px; }
+        .rounded-xl { border-radius: 12px; }
+        .rounded-2xl { border-radius: 16px; }
+        .rounded-t-3xl { border-top-left-radius: 24px; border-top-right-radius: 24px; }
+        .text-xs { font-size: 12px; }
+        .text-sm { font-size: 14px; }
+        .text-lg { font-size: 18px; }
+        .text-xl { font-size: 20px; }
+        .text-2xl { font-size: 24px; }
+        .text-5xl { font-size: 48px; }
+        .text-6xl { font-size: 60px; }
+        .font-bold { font-weight: 700; }
+        .font-black { font-weight: 900; }
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-white { color: #fff; }
+        .text-black { color: #000; }
+        .text-green-500 { color: #22C55E; }
+        .text-red-500 { color: #ef4444; }
+        .text-[var(--accent-gold)] { color: var(--accent-gold); }
+        .text-[var(--text-muted)] { color: var(--text-muted); }
+        .text-[var(--accent-green)] { color: var(--accent-green); }
+        .bg-[var(--bg-card)] { background-color: var(--bg-card); }
+        .bg-[var(--bg-base)] { background-color: var(--bg-base); }
+        .bg-[var(--accent-green)] { background-color: var(--accent-green); }
+        .bg-[var(--accent-gold)] { background-color: var(--accent-gold); }
+        .bg-green-500 { background-color: #22C55E; }
+        .bg-gray-700 { background-color: #374151; }
+        .bg-gray-600 { background-color: #4B5563; }
+        .border { border: 1px solid var(--border-col); }
+        .border-t { border-top: 1px solid var(--border-col); }
+        .border-b { border-bottom: 1px solid var(--border-col); }
+        .border-2 { border-width: 2px; }
+        .border-[var(--accent-gold)] { border-color: var(--accent-gold); }
+        .hidden { display: none !important; }
+        .relative { position: relative; }
+        .absolute { position: absolute; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .z-10 { z-index: 10; }
+        .z-20 { z-index: 20; }
+        .z-30 { z-index: 30; }
+        .z-50 { z-index: 50; }
+        .overflow-hidden { overflow: hidden; }
+        .overflow-y-auto { overflow-y: auto; }
+        .cursor-pointer { cursor: pointer; }
+        .active\:scale-95:active { transform: scale(0.95); }
+        .active\:scale-90:active { transform: scale(0.9); }
+        .transition-transform { transition: transform 0.1s; }
+        .leading-tight { line-height: 1.25; }
+        .inline-block { display: inline-block; }
+        .object-cover { object-fit: cover; }
+        .aspect-square { aspect-ratio: 1 / 1; }
+        
+        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+        /* Кастомные стили */
         @keyframes pulse-green {
             0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
             70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
@@ -45,18 +147,11 @@
         }
         .btn-play { animation: pulse-green 2s infinite; }
 
-        /* Сетка мин */
         .mine-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
         .mine-cell {
-            aspect-ratio: 1;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            border: 1px solid var(--border-col);
-            transition: all 0.2s;
+            aspect-ratio: 1; background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 24px; border: 1px solid var(--border-col); transition: all 0.2s;
             cursor: pointer;
         }
         .mine-cell:active { transform: scale(0.95); }
@@ -64,15 +159,11 @@
         .mine-cell.boom { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; }
         .mine-cell.disabled { pointer-events: none; opacity: 0.7; }
 
-        /* Кубик */
         .dice {
-            width: 80px; height: 80px;
-            background: white;
-            border-radius: 16px;
+            width: 80px; height: 80px; background: white; border-radius: 16px;
             display: flex; align-items: center; justify-content: center;
             font-size: 40px; font-weight: 900; color: #000;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-            transition: transform 0.1s;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5); transition: transform 0.1s;
         }
         .dice.rolling { animation: shake 0.2s infinite; }
         @keyframes shake {
@@ -89,92 +180,68 @@
             100% { transform: translate(1px, -2px) rotate(-1deg); }
         }
 
-        /* Экраны */
         .screen { display: none; height: 100%; flex-direction: column; }
         .screen.active { display: flex; animation: fadeIn 0.3s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 
-        /* Слайдер */
         input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none; height: 24px; width: 24px; border-radius: 50%;
-            background: white; cursor: pointer; margin-top: -8px;
-            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            background: white; cursor: pointer; margin-top: -8px; box-shadow: 0 0 10px rgba(0,0,0,0.5);
         }
         input[type=range]::-webkit-slider-runnable-track {
             width: 100%; height: 8px; cursor: pointer; background: rgba(255,255,255,0.1);
             border-radius: 4px;
         }
+        input[type=number] { -moz-appearance: textfield; }
+        input[type=number]::-webkit-outer-spin-button,
+        input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 
-        /* Снег */
         #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.3; }
     </style>
 </head>
-<body class="flex flex-col h-full relative">
+<body class="relative">
 
     <canvas id="snow"></canvas>
 
-    <!-- TELEGRAM INIT -->
     <script>
         const tg = window.Telegram?.WebApp;
-        if (tg) {
-            tg.ready();
-            tg.expand();
-            tg.setHeaderColor('#0F111A');
-            tg.setBackgroundColor('#0F111A');
-        }
+        if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#0F111A'); tg.setBackgroundColor('#0F111A'); }
 
-        const API_URL = "https://ТВОЙ-СЕРВЕР.onrender.com"; // <-- ЗАМЕНИ НА СВОЙ URL RENDER
+        const API_URL = "https://ТВОЙ-СЕРВЕР.onrender.com"; // <-- ЗАМЕНИ НА СВОЙ URL
         
         const haptic = (t) => { try { tg?.HapticFeedback.impactOccurred(t || 'light'); } catch(e) {} };
         const notify = (t) => { try { tg?.HapticFeedback.notificationOccurred(t); } catch(e) {} };
         
-        // Состояние
         let state = {
-            balance: 0.0,
-            lang: 'ru',
-            lastBonus: 0,
-            minesActive: false,
-            minesMult: 1.0,
-            diceChance: 50,
-            user: { id: 0, name: 'Игрок', photo: '' }
+            balance: 0.0, lang: 'ru', lastBonus: 0,
+            minesActive: false, minesMult: 1.0, diceChance: 50
         };
 
-        // Переводы
         const T = {
             ru: {
-                games: 'Игры', bonus: 'Бонусы', profile: 'Профиль',
-                play: 'Играть', balance: 'Баланс', top_up: 'Пополнить',
-                claim: 'Забрать', online: 'Online', back: '←',
-                dice: 'Dice', mines: 'Mines', crash: 'Crash',
-                chance: 'Шанс победы', bet: 'Ставка', win: 'Возможный выигрыш',
-                place_bet: 'Сделать ставку', start: 'Начать игру', cashout: 'Забрать',
-                not_casino: 'Это не казино. Игра на виртуальные монеты. Вывода нет.',
+                games: 'Игры', bonus: 'Бонусы', profile: 'Профиль', play: 'Играть',
+                balance: 'Баланс', top_up: 'Пополнить', claim: 'Забрать', online: 'Online',
+                chance: 'Шанс победы', win: 'Возможный выигрыш', place_bet: 'Сделать ставку',
+                start: 'Начать игру', cashout: 'Забрать', not_casino: 'Это не казино. Игра на виртуальные монеты. Вывода нет.',
                 bonus_ready: 'Ежедневный бонус', bonus_desc: 'Заходи каждый день и получай до 1500 монет.',
-                withdraw: 'Вывести', ref: 'Рефералы', privacy: 'Конфиденциальность',
-                choose_lang: 'Выбери язык', donate_title: 'Пополнение баланса',
-                donate_desc: 'Введи количество Stars (1 Star = 200 монет)',
-                donate_btn: 'Оплатить', enter_amount: 'Введите сумму',
-                win_txt: 'Выигрыш', lose_txt: 'Проигрыш',
-                id: 'ID', wins: 'Побед', losses: 'Поражений', wagered: 'Всего ставок',
-                bonus_not_ready: 'Бонус еще не готов', success: 'Успешно!'
+                privacy: 'Конфиденциальность', choose_lang: 'Выбери язык', donate_title: 'Пополнение баланса',
+                donate_desc: 'Введи количество Stars (1 Star = 200 монет)', donate_btn: 'Оплатить',
+                win_txt: 'Выигрыш', lose_txt: 'Проигрыш', id: 'ID',
+                id_title: 'ID', privacy_title: 'Политика конфиденциальности',
+                privacy_text: '1. Это не казино. Все игры в CrashRoyal используют виртуальную валюту (монеты), которая не имеет реальной денежной ценности. Вывод средств невозможен.<br><br>2. Данные. Мы храним только ваш Telegram ID, имя пользователя и статистику игры для обеспечения работы приложения.<br><br>3. Платежи. Пополнение происходит через Telegram Stars. Это добровольная поддержка проекта. Монеты не подлежат возврату или обмену.<br><br>4. Честность. Все результаты игр генерируются на сервере. Мы не используем манипуляции для изменения шансов.'
             },
             en: {
-                games: 'Games', bonus: 'Bonuses', profile: 'Profile',
-                play: 'Play', balance: 'Balance', top_up: 'Top Up',
-                claim: 'Claim', online: 'Online', back: '←',
-                dice: 'Dice', mines: 'Mines', crash: 'Crash',
-                chance: 'Win chance', bet: 'Bet', win: 'Possible win',
-                place_bet: 'Place Bet', start: 'Start Game', cashout: 'Cashout',
-                not_casino: 'This is not a casino. Play with virtual coins. No withdrawals.',
+                games: 'Games', bonus: 'Bonuses', profile: 'Profile', play: 'Play',
+                balance: 'Balance', top_up: 'Top Up', claim: 'Claim', online: 'Online',
+                chance: 'Win chance', win: 'Possible win', place_bet: 'Place Bet',
+                start: 'Start Game', cashout: 'Cashout', not_casino: 'This is not a casino. Play with virtual coins. No withdrawals.',
                 bonus_ready: 'Daily Bonus', bonus_desc: 'Log in daily and get up to 1500 coins.',
-                withdraw: 'Withdraw', ref: 'Referrals', privacy: 'Privacy',
-                choose_lang: 'Choose language', donate_title: 'Top Up Balance',
-                donate_desc: 'Enter Stars amount (1 Star = 200 coins)',
-                donate_btn: 'Pay', enter_amount: 'Enter amount',
-                win_txt: 'Win', lose_txt: 'Loss',
-                id: 'ID', wins: 'Wins', losses: 'Losses', wagered: 'Total wagered',
-                bonus_not_ready: 'Bonus not ready', success: 'Success!'
+                privacy: 'Privacy', choose_lang: 'Choose language', donate_title: 'Top Up Balance',
+                donate_desc: 'Enter Stars amount (1 Star = 200 coins)', donate_btn: 'Pay',
+                win_txt: 'Win', lose_txt: 'Loss', id: 'ID',
+                id_title: 'ID', privacy_title: 'Privacy Policy',
+                privacy_text: '1. This is not a casino. All games in CrashRoyal use virtual currency (coins), which has no real monetary value. Withdrawals are not possible.<br><br>2. Data. We store only your Telegram ID, username, and game statistics to ensure the app works.<br><br>3. Payments. Top-ups are made via Telegram Stars. This is voluntary support for the project. Coins are non-refundable and cannot be exchanged.<br><br>4. Fairness. All game results are generated on the server. We do not manipulate the odds.'
             }
         };
 
@@ -184,7 +251,7 @@
     <!-- HEADER -->
     <header class="flex-none px-4 pt-4 pb-2 flex items-center justify-between z-10">
         <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-full bg-gray-700 overflow-hidden border border-[rgba(255,255,255,0.1)]">
+            <div class="w-10 h-10 rounded-full bg-gray-700 overflow-hidden border">
                 <img id="user-avatar" src="https://ui-avatars.com/api/?name=User&background=random" class="w-full h-full object-cover">
             </div>
             <div>
@@ -195,7 +262,7 @@
             </div>
         </div>
         <div class="flex items-center gap-2">
-            <div class="bg-[var(--bg-card)] border border-[var(--border-col)] rounded-full px-3 py-1.5 flex items-center gap-2">
+            <div class="bg-[var(--bg-card)] border rounded-full px-3 py-1 flex items-center gap-2">
                 <span class="text-[var(--accent-gold)] text-lg leading-none">★</span>
                 <span id="header-balance" class="text-sm font-bold num">0.00</span>
             </div>
@@ -209,8 +276,7 @@
         <!-- LOBBY -->
         <div id="screen-lobby" class="screen active absolute inset-0 overflow-y-auto scrollable p-4 pb-24">
             <h1 id="lbl-games" class="text-2xl font-black mb-4">Игры</h1>
-            
-            <div class="bg-gradient-to-r from-purple-900/50 to-blue-900/50 border border-purple-500/30 rounded-2xl p-4 mb-6 relative overflow-hidden">
+            <div class="bg-[var(--bg-card)] border rounded-2xl p-4 mb-6 relative overflow-hidden" style="background: linear-gradient(to right, rgba(88, 28, 135, 0.5), rgba(30, 58, 138, 0.5)); border-color: rgba(168, 85, 247, 0.3);">
                 <div class="relative z-10">
                     <h2 id="lbl-bonus-title" class="text-xl font-bold mb-1">Ежедневный бонус</h2>
                     <p id="lbl-bonus-desc" class="text-sm text-[var(--text-muted)] mb-3">Забери свои монеты прямо сейчас!</p>
@@ -218,21 +284,17 @@
                 </div>
                 <div class="absolute -right-4 -bottom-4 text-6xl opacity-30">🎁</div>
             </div>
-
             <div class="grid grid-cols-2 gap-4">
-                <div onclick="openGame('mines')" class="bg-[var(--bg-card)] border border-[var(--border-col)] rounded-2xl p-4 flex flex-col items-center justify-center aspect-square cursor-pointer active:scale-95 transition-transform">
+                <div onclick="openGame('mines')" class="bg-[var(--bg-card)] border rounded-2xl p-4 flex flex-col items-center justify-center aspect-square cursor-pointer active:scale-95 transition-transform">
                     <div class="text-5xl mb-2">💣</div>
                     <div class="font-bold text-lg" id="lbl-mines">Mines</div>
                 </div>
-                <div onclick="openGame('dice')" class="bg-[var(--bg-card)] border border-[var(--border-col)] rounded-2xl p-4 flex flex-col items-center justify-center aspect-square cursor-pointer active:scale-95 transition-transform">
+                <div onclick="openGame('dice')" class="bg-[var(--bg-card)] border rounded-2xl p-4 flex flex-col items-center justify-center aspect-square cursor-pointer active:scale-95 transition-transform">
                     <div class="text-5xl mb-2">🎲</div>
                     <div class="font-bold text-lg" id="lbl-dice">Dice</div>
                 </div>
             </div>
-            
-            <div class="mt-8 text-center text-xs text-[var(--text-muted)]" id="lbl-disclaimer">
-                Это не казино. Игра на виртуальные монеты. Вывода нет.
-            </div>
+            <div class="mt-8 text-center text-xs text-[var(--text-muted)]" id="lbl-disclaimer">Это не казино. Игра на виртуальные монеты. Вывода нет.</div>
         </div>
 
         <!-- PROFILE -->
@@ -241,38 +303,27 @@
                 <button onclick="openScreen('lobby')" class="text-2xl text-[var(--text-muted)]">←</button>
                 <h1 class="text-2xl font-black" id="lbl-profile">Профиль</h1>
             </div>
-            
-            <div class="bg-[var(--bg-card)] border border-[var(--border-col)] rounded-2xl p-6 flex flex-col items-center mb-4">
+            <div class="bg-[var(--bg-card)] border rounded-2xl p-6 flex flex-col items-center mb-4">
                 <div class="w-20 h-20 rounded-full bg-gray-700 overflow-hidden mb-4 border-2 border-[var(--accent-gold)]">
                     <img id="prof-avatar" src="https://ui-avatars.com/api/?name=User&background=random" class="w-full h-full object-cover">
                 </div>
                 <h2 id="prof-name" class="text-xl font-bold mb-1">Игрок</h2>
                 <div class="text-[var(--text-muted)] text-sm mb-4"><span id="lbl-id">ID</span>: <span id="prof-id">...</span></div>
-                
                 <div class="w-full bg-[var(--bg-base)] rounded-xl p-4 flex justify-between items-center">
                     <span class="text-[var(--text-muted)] text-sm" id="lbl-balance">Баланс</span>
                     <span class="text-2xl font-black num text-[var(--accent-gold)]" id="prof-bal">0.00 ★</span>
                 </div>
             </div>
-
             <button onclick="openDonate()" class="w-full bg-[var(--accent-green)] text-black font-black py-4 rounded-xl text-lg active:scale-95 transition-transform mb-4" id="lbl-top-up">Пополнить</button>
-            
-            <!-- Language Switch -->
-            <div class="bg-[var(--bg-card)] border border-[var(--border-col)] rounded-2xl p-4 mb-4 flex justify-between items-center">
+            <div class="bg-[var(--bg-card)] border rounded-2xl p-4 mb-4 flex justify-between items-center">
                 <span class="text-sm text-[var(--text-muted)]">🌐 Language</span>
                 <div class="flex gap-2">
-                    <button onclick="setLang('ru')" class="px-3 py-1 rounded-lg text-sm font-bold bg-[var(--bg-base)] border border-[var(--border-col)]">RU</button>
-                    <button onclick="setLang('en')" class="px-3 py-1 rounded-lg text-sm font-bold bg-[var(--bg-base)] border border-[var(--border-col)]">EN</button>
+                    <button onclick="setLang('ru')" class="px-3 py-1 rounded-lg text-sm font-bold bg-[var(--bg-base)] border">RU</button>
+                    <button onclick="setLang('en')" class="px-3 py-1 rounded-lg text-sm font-bold bg-[var(--bg-base)] border">EN</button>
                 </div>
             </div>
-
-            <button onclick="openScreen('privacy')" class="w-full bg-[var(--bg-card)] border border-[var(--border-col)] text-[var(--text-muted)] font-bold py-3 rounded-xl active:scale-95 transition-transform text-sm mb-2">
-                <span id="lbl-privacy">Конфиденциальность</span>
-            </button>
-            
-            <div class="text-center text-xs text-[var(--text-muted)] mt-4" id="lbl-disclaimer-2">
-                Это не казино. Игра на виртуальные монеты.
-            </div>
+            <button onclick="openScreen('privacy')" class="w-full bg-[var(--bg-card)] border text-[var(--text-muted)] font-bold py-3 rounded-xl active:scale-95 transition-transform text-sm mb-2" id="lbl-privacy">Конфиденциальность</button>
+            <div class="text-center text-xs text-[var(--text-muted)] mt-4" id="lbl-disclaimer-2">Это не казино. Игра на виртуальные монеты.</div>
         </div>
 
         <!-- BONUS -->
@@ -281,7 +332,7 @@
                 <button onclick="openScreen('lobby')" class="text-2xl text-[var(--text-muted)]">←</button>
                 <h1 class="text-2xl font-black" id="lbl-bonus">Бонусы</h1>
             </div>
-            <div class="bg-[var(--bg-card)] border border-[var(--border-col)] rounded-2xl p-6 flex flex-col items-center text-center mb-6">
+            <div class="bg-[var(--bg-card)] border rounded-2xl p-6 flex flex-col items-center text-center mb-6">
                 <div class="text-6xl mb-4">🎁</div>
                 <h2 class="text-xl font-bold mb-2" id="lbl-bonus-ready">Ежедневный подарок</h2>
                 <p class="text-sm text-[var(--text-muted)] mb-6" id="lbl-bonus-desc-2">Заходи каждый день и получай до 1500 монет.</p>
@@ -293,13 +344,10 @@
         <div id="screen-privacy" class="screen absolute inset-0 overflow-y-auto scrollable p-4 pb-24">
              <div class="flex items-center gap-3 mb-6">
                 <button onclick="openScreen('lobby')" class="text-2xl text-[var(--text-muted)]">←</button>
-                <h1 class="text-2xl font-black" id="lbl-privacy">Конфиденциальность</h1>
+                <h1 class="text-2xl font-black" id="lbl-privacy-title">Конфиденциальность</h1>
             </div>
-            <div class="bg-[var(--bg-card)] border border-[var(--border-col)] rounded-2xl p-6 text-sm text-[var(--text-muted)] leading-relaxed">
-                <p class="mb-4"><b>1. Это не казино.</b> Все игры в CrashRoyal используют виртуальную валюту (монеты), которая не имеет реальной денежной ценности. Вывод средств невозможен.</p>
-                <p class="mb-4"><b>2. Данные.</b> Мы храним только ваш Telegram ID, имя пользователя и статистику игры для обеспечения работы приложения.</p>
-                <p class="mb-4"><b>3. Платежи.</b> Пополнение происходит через Telegram Stars. Это добровольная поддержка проекта. Монеты не подлежат возврату или обмену.</p>
-                <p><b>4. Честность.</b> Все результаты игр генерируются на сервере. Мы не используем манипуляции для изменения шансов.</p>
+            <div class="bg-[var(--bg-card)] border rounded-2xl p-6 text-sm text-[var(--text-muted)] leading-relaxed" id="lbl-privacy-text">
+                <!-- Текст подставляется через JS -->
             </div>
         </div>
 
@@ -314,7 +362,7 @@
                 <div id="dice-container" class="dice mb-8">🎲</div>
                 <div id="dice-result" class="text-xl font-bold h-8"></div>
             </div>
-            <div class="flex-none bg-[var(--bg-card)] border border-[var(--border-col)] rounded-t-3xl p-4 pb-safe">
+            <div class="flex-none bg-[var(--bg-card)] border-t rounded-t-3xl p-4 pb-safe">
                 <div class="mb-4">
                     <div class="flex justify-between text-sm mb-2">
                         <span class="text-[var(--text-muted)]" id="lbl-chance">Шанс победы</span>
@@ -323,7 +371,7 @@
                     <input type="range" id="dice-slider" min="10" max="90" value="50">
                 </div>
                 <div class="flex gap-2 mb-4">
-                    <div class="flex-1 bg-[var(--bg-base)] rounded-xl p-2 flex items-center border border-[var(--border-col)]">
+                    <div class="flex-1 bg-[var(--bg-base)] rounded-xl p-2 flex items-center border">
                         <span class="text-[var(--accent-gold)] ml-2">★</span>
                         <input type="number" id="dice-bet" value="100" class="bg-transparent w-full text-white font-bold num outline-none text-right pr-2">
                     </div>
@@ -347,14 +395,14 @@
                 <div class="w-full max-w-[300px] mine-grid" id="mines-grid"></div>
                 <div id="mines-result" class="text-xl font-bold mt-6 h-8"></div>
             </div>
-            <div class="flex-none bg-[var(--bg-card)] border border-[var(--border-col)] rounded-t-3xl p-4 pb-safe">
+            <div class="flex-none bg-[var(--bg-card)] border-t rounded-t-3xl p-4 pb-safe">
                 <div class="flex justify-between items-center mb-4">
                      <div class="text-sm text-[var(--text-muted)]">Multiplier:</div>
                      <div class="text-xl font-black text-white num" id="mines-mult">x1.00</div>
                 </div>
                 <div id="mines-controls">
                     <div class="flex gap-2 mb-4">
-                        <div class="flex-1 bg-[var(--bg-base)] rounded-xl p-2 flex items-center border border-[var(--border-col)]">
+                        <div class="flex-1 bg-[var(--bg-base)] rounded-xl p-2 flex items-center border">
                             <span class="text-[var(--accent-gold)] ml-2">★</span>
                             <input type="number" id="mines-bet" value="100" class="bg-transparent w-full text-white font-bold num outline-none text-right pr-2">
                         </div>
@@ -369,21 +417,18 @@
 
         <!-- DONATE MODAL -->
         <div id="donate-modal" class="fixed inset-0 z-50 bg-black/80 hidden items-center justify-center p-4 backdrop-blur-sm">
-            <div class="bg-[var(--bg-card)] border border-[var(--border-col)] rounded-2xl p-6 w-full max-w-sm">
+            <div class="bg-[var(--bg-card)] border rounded-2xl p-6 w-full max-w-sm">
                 <h2 class="text-xl font-black mb-2 text-center" id="lbl-donate-title">Пополнение баланса</h2>
                 <p class="text-xs text-[var(--text-muted)] text-center mb-6" id="lbl-donate-desc">Введи количество Stars (1 Star = 200 монет)</p>
-                
-                <div class="flex items-center bg-[var(--bg-base)] rounded-xl p-3 border border-[var(--border-col)] mb-4">
+                <div class="flex items-center bg-[var(--bg-base)] rounded-xl p-3 border mb-4">
                     <span class="text-2xl mr-2">⭐</span>
                     <input type="number" id="donate-stars" value="50" min="1" max="1000" class="bg-transparent w-full text-white font-black text-xl outline-none">
                     <span class="text-xs text-[var(--text-muted)]">Stars</span>
                 </div>
-                
                 <div class="text-center mb-6">
                     <span class="text-sm text-[var(--text-muted)]" id="lbl-get">Вы получите:</span>
                     <span class="text-lg font-black text-[var(--accent-gold)]" id="donate-amount">10 000 ★</span>
                 </div>
-
                 <button onclick="createInvoice()" class="w-full bg-[var(--accent-green)] text-black font-black py-3 rounded-xl mb-2 active:scale-95 transition-transform" id="lbl-pay">Оплатить</button>
                 <button onclick="closeDonate()" class="w-full bg-[rgba(255,255,255,0.05)] text-white font-bold py-3 rounded-xl active:scale-95 transition-transform" id="lbl-cancel">Отмена</button>
             </div>
@@ -392,7 +437,7 @@
     </main>
 
     <!-- NAV -->
-    <nav class="flex-none h-16 bg-[var(--bg-card)] border-t border-[var(--border-col)] flex justify-around items-center px-2 pb-safe z-30">
+    <nav class="flex-none h-16 bg-[var(--bg-card)] border-t flex justify-around items-center px-2 pb-safe z-30">
         <button onclick="openScreen('lobby')" class="flex flex-col items-center justify-center w-16 h-full text-[var(--accent-green)]" id="nav-games">
             <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
             <span class="text-[10px] font-bold">Игры</span>
@@ -452,21 +497,41 @@
         }
 
         function updateTexts() {
+            // Header
+            document.getElementById('online-txt').textContent = t('online');
+            
+            // Lobby
             document.getElementById('lbl-games').textContent = t('games');
-            document.getElementById('lbl-bonus').textContent = t('bonus');
+            document.getElementById('lbl-bonus-title').textContent = t('bonus_ready');
+            document.getElementById('lbl-bonus-desc').textContent = t('bonus_desc');
+            document.getElementById('lbl-bonus-btn').textContent = t('claim');
+            document.getElementById('lbl-disclaimer').textContent = t('not_casino');
+            
+            // Profile
             document.getElementById('lbl-profile').textContent = t('profile');
+            document.getElementById('lbl-id').textContent = t('id');
+            document.getElementById('lbl-balance').textContent = t('balance');
             document.getElementById('lbl-top-up').textContent = t('top_up');
+            document.getElementById('lbl-privacy').textContent = t('privacy');
+            document.getElementById('lbl-disclaimer-2').textContent = t('not_casino');
+            
+            // Bonus
+            document.getElementById('lbl-bonus').textContent = t('bonus');
+            document.getElementById('lbl-bonus-ready').textContent = t('bonus_ready');
+            document.getElementById('lbl-bonus-desc-2').textContent = t('bonus_desc');
+            
+            // Privacy
+            document.getElementById('lbl-privacy-title').textContent = t('privacy_title');
+            document.getElementById('lbl-privacy-text').innerHTML = t('privacy_text');
+            
+            // Dice
             document.getElementById('lbl-chance').textContent = t('chance');
             document.getElementById('lbl-win').textContent = t('win');
             document.getElementById('lbl-place-bet').textContent = t('place_bet');
+            
+            // Mines
             document.getElementById('lbl-start').textContent = t('start');
             document.getElementById('lbl-cashout').textContent = t('cashout');
-            document.getElementById('lbl-disclaimer').textContent = t('not_casino');
-            document.getElementById('lbl-disclaimer-2').textContent = t('not_casino');
-            document.getElementById('lbl-id').textContent = t('id');
-            document.getElementById('lbl-balance').textContent = t('balance');
-            document.getElementById('lbl-privacy').textContent = t('privacy');
-            document.getElementById('online-txt').textContent = t('online');
             
             // Nav
             document.querySelector('#nav-games span').textContent = t('games');
@@ -488,11 +553,22 @@
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById('screen-' + id).classList.add('active');
             
-            // Nav highlight
-            document.querySelectorAll('nav button').forEach(b => b.classList.replace('text-[var(--accent-green)]', 'text-[var(--text-muted)]'));
-            if(id === 'lobby') document.getElementById('nav-games').classList.replace('text-[var(--text-muted)]', 'text-[var(--accent-green)]');
-            if(id === 'bonus') document.getElementById('nav-bonus').classList.replace('text-[var(--text-muted)]', 'text-[var(--accent-green)]');
-            if(id === 'profile') document.getElementById('nav-profile').classList.replace('text-[var(--text-muted)]', 'text-[var(--accent-green)]');
+            document.querySelectorAll('nav button').forEach(b => {
+                b.classList.remove('text-[var(--accent-green)]');
+                b.classList.add('text-[var(--text-muted)]');
+            });
+            if(id === 'lobby') {
+                document.getElementById('nav-games').classList.remove('text-[var(--text-muted)]');
+                document.getElementById('nav-games').classList.add('text-[var(--accent-green)]');
+            }
+            if(id === 'bonus') {
+                document.getElementById('nav-bonus').classList.remove('text-[var(--text-muted)]');
+                document.getElementById('nav-bonus').classList.add('text-[var(--accent-green)]');
+            }
+            if(id === 'profile') {
+                document.getElementById('nav-profile').classList.remove('text-[var(--text-muted)]');
+                document.getElementById('nav-profile').classList.add('text-[var(--accent-green)]');
+            }
         }
 
         function openGame(id) {
@@ -514,7 +590,6 @@
                 state.balance = p.balance;
                 state.lang = p.lang || 'ru';
                 state.lastBonus = p.last_bonus || 0;
-                state.user = { id: p.id, name: p.name, photo: p.photo };
                 
                 document.getElementById('user-name').textContent = p.name;
                 document.getElementById('prof-name').textContent = p.name;
@@ -546,11 +621,13 @@
                 const m = Math.floor(((86400 - diff) % 3600) / 60);
                 btn.textContent = `${h}ч ${m}м`;
                 btn.disabled = true;
-                btn.classList.replace('bg-[var(--accent-green)]', 'bg-gray-600');
+                btn.classList.add('bg-gray-600');
+                btn.classList.remove('bg-[var(--accent-green)]');
             } else {
                 btn.textContent = t('claim');
                 btn.disabled = false;
-                btn.classList.replace('bg-gray-600', 'bg-[var(--accent-green)]');
+                btn.classList.remove('bg-gray-600');
+                btn.classList.add('bg-[var(--accent-green)]');
             }
         }
 
@@ -635,7 +712,6 @@
             
             state.balance = r.balance;
             state.minesActive = true;
-            state.minesMult = 1.0;
             updateUI();
             
             document.getElementById('mines-controls').classList.add('hidden');
@@ -673,7 +749,6 @@
             
             el.classList.add('opened');
             el.textContent = '💎';
-            state.minesMult = r.mult;
             document.getElementById('mines-mult').textContent = 'x' + r.mult.toFixed(2);
             
             if (r.end) {
