@@ -3,836 +3,385 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Gift Run | Premium Casino</title>
-    
-    <!-- Telegram SDK -->
+    <title>Gift Run</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    
-    <!-- Загрузка React и ReactDOM (фиксированные версии) -->
-    <script type="importmap">
-        {
-            "imports": {
-                "react": "https://esm.sh/react@18.2.0",
-                "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
-                "lucide-react": "https://esm.sh/lucide-react@0.344.0"
-            }
-        }
-    </script>
-
-    <!-- Tailwind CSS (Play CDN) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        canvas: '#090B0E',
-                        surface1: '#11141B',
-                        surface2: '#181D27',
-                        surface3: '#202734',
-                        brand: { DEFAULT: '#10B981', hover: '#059669' },
-                        indigo: '#6366F1',
-                        gold: '#F59E0B',
-                        danger: '#EF4444',
-                        textMain: '#F8FAFC',
-                        textSec: '#94A3B8',
-                        textMuted: '#475569',
-                    },
-                    fontFamily: {
-                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Inter', 'Segoe UI', 'Roboto', 'sans-serif'],
-                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
-                    },
-                    boxShadow: {
-                        'specular': 'inset 0 1px 0 rgba(255, 255, 255, 0.05)',
-                        'glow-brand': '0 0 20px rgba(16, 185, 129, 0.15)',
-                        'glow-danger': '0 0 20px rgba(239, 68, 68, 0.15)',
-                    }
-                }
-            }
-        }
-    </script>
-
     <style>
-        body { 
-            background-color: #090B0E; 
-            color: #F8FAFC; 
-            margin: 0; padding: 0;
-            overflow-x: hidden;
-            -webkit-tap-highlight-color: transparent;
+        /* ВСЕ СТИЛИ ВНУТРИ - НИКАКИХ ВНЕШНИХ БИБЛИОТЕК */
+        :root {
+            --bg: #090B0E; --surface1: #11141B; --surface2: #181D27; --surface3: #202734;
+            --brand: #10B981; --gold: #F59E0B; --danger: #EF4444; --indigo: #6366F1;
+            --text: #F8FAFC; --text-sec: #94A3B8; --muted: #475569;
         }
-        ::-webkit-scrollbar { display: none; }
-        .tabular-nums { font-variant-numeric: tabular-nums; }
-        .glass-panel {
-            background: rgba(17, 20, 27, 0.85);
-            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: var(--bg); color: var(--text); margin: 0; padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden; display: flex; justify-content: center;
         }
-        @keyframes pulse-brand {
-            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
-            50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-        }
-        .btn-pulse { animation: pulse-brand 2s infinite; }
+        #app { width: 100%; max-width: 480px; height: 100dvh; display: flex; flex-direction: column; position: relative; }
         
-        /* Кастомный лоадер */
-        .loader {
-            border: 3px solid rgba(255,255,255,0.1);
-            border-top: 3px solid #10B981;
-            border-radius: 50%;
-            width: 40px; height: 40px;
-            animation: spin 1s linear infinite;
+        /* HEADER */
+        .header {
+            height: 60px; display: flex; align-items: center; justify-content: space-between;
+            padding: 0 16px; border-bottom: 1px solid rgba(255,255,255,0.05);
+            background: rgba(9, 11, 14, 0.9); backdrop-filter: blur(10px);
+            position: absolute; top: 0; left: 0; right: 0; z-index: 50;
         }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--surface2); border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 14px; }
+        .balance-pill { display: flex; align-items: center; gap: 8px; background: var(--surface1); border: 1px solid rgba(255,255,255,0.06); padding: 4px 4px 4px 12px; border-radius: 20px; }
+        .balance-text { font-family: monospace; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        
+        /* MAIN */
+        .main { flex: 1; overflow-y: auto; padding-top: 76px; padding-bottom: 90px; padding-left: 16px; padding-right: 16px; }
+
+        /* DOCK */
+        .dock {
+            position: absolute; bottom: 16px; left: 16px; right: 16px; height: 64px;
+            background: rgba(17, 20, 27, 0.95); backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+            display: flex; align-items: center; justify-content: space-around; z-index: 50;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .dock-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 60px; height: 52px; border-radius: 14px; border: none; background: transparent; color: var(--text-sec); font-size: 10px; cursor: pointer; transition: all 0.2s; }
+        .dock-btn.active { background: var(--surface3); color: var(--text); }
+        .dock-btn.active .icon { color: var(--brand); }
+        .icon { font-size: 20px; margin-bottom: 4px; }
+
+        /* CARDS */
+        .card { background: var(--surface1); border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; padding: 16px; margin-bottom: 16px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); }
+        .btn { width: 100%; height: 54px; border-radius: 16px; border: none; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.1s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn:active { transform: scale(0.98); }
+        .btn-primary { background: var(--brand); color: var(--bg); }
+        .btn-primary:disabled { opacity: 0.5; }
+        .input-group { display: flex; align-items: center; justify-content: space-between; background: var(--surface2); border-radius: 14px; padding: 8px 8px 8px 16px; margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.04); }
+        .input-group input { background: transparent; border: none; outline: none; color: white; font-size: 16px; font-weight: 600; width: 100px; font-family: monospace; }
+        .chip { background: var(--surface3); color: var(--text-sec); border: none; padding: 6px 12px; border-radius: 8px; font-weight: bold; font-size: 11px; cursor: pointer; }
+        .chip.active { background: rgba(16, 185, 129, 0.2); color: var(--brand); }
+
+        /* GRIDS */
+        .multi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+        .mines-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+        .tile { aspect-ratio: 1; border-radius: 12px; background: var(--surface2); border: 1px solid rgba(255,255,255,0.05); display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; transition: all 0.1s; }
+        .tile:active { transform: scale(0.95); }
+        .tile.safe { background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3); }
+        .tile.boom { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3); }
+
+        /* UPGRADER */
+        .circle-container { position: relative; width: 240px; height: 240px; margin: 0 auto 24px auto; display: flex; align-items: center; justify-content: center; }
+        .circle-svg { position: absolute; transform: rotate(-90deg); width: 100%; height: 100%; }
+        .circle-center { position: absolute; width: 160px; height: 160px; background: var(--surface1); border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.05); }
+        .needle-box { position: absolute; width: 240px; height: 240px; transition: transform 2s cubic-bezier(0.1, 0.8, 0.2, 1); }
+        .needle { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 6px; height: 24px; background: white; border-radius: 4px; box-shadow: 0 0 10px white; }
+
+        /* LOADER */
+        .loader { border: 3px solid rgba(255,255,255,0.1); border-top: 3px solid var(--brand); border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 100px auto; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* ERROR */
+        #error-box { display: none; position: absolute; top: 70px; left: 16px; right: 16px; background: rgba(239, 68, 68, 0.9); color: white; padding: 12px; border-radius: 12px; font-size: 12px; z-index: 999; word-break: break-word; }
     </style>
 </head>
 <body>
-    <div id="root"></div>
+    <div id="error-box"></div>
+    <div id="app">
+        <div class="loader"></div>
+    </div>
 
-    <script type="module">
-        import React, { useState, useEffect, useRef } from 'react';
-        import { createRoot } from 'react-dom/client';
-        import { 
-            Plus, Target, Grid3X3, Gift, Diamond, Trophy, 
-            Coins, Bomb, Gem, Loader2, Crown, Star, 
-            HandCoins, Dices, User, CheckCircle2, XCircle
-        } from 'lucide-react';
+    <script>
+        // Перехват ошибок
+        window.onerror = function(msg, url, line) {
+            document.getElementById('error-box').style.display = 'block';
+            document.getElementById('error-box').innerText = 'Ошибка: ' + msg + ' (строка ' + line + ')';
+        };
 
-        // =====================================================================
-        // 1. КОНФИГУРАЦИЯ И API
-        // =====================================================================
-        // ВСТАВЬ ССЫЛКУ НА СВОЙ RENDER
-        const API_URL = "https://crashroyal-bot.onrender.com"; 
-        
-        const apiFetch = async (endpoint, options = {}) => {
+        // КОНФИГУРАЦИЯ
+        const API_URL = "https://crashroyal-bot.onrender.com"; // ССЫЛКА НА ТВОЙ RENDER
+        const BOT_NICK = "твой_бот_ник"; // НИК БОТА ДЛЯ ДОНАТА
+
+        // СТЕЙТ
+        let S = {
+            user: null, tab: 'upgrader', loading: true,
+            upgBet: 100000, upgMult: 2.0, upgSpinning: false, upgRot: 0, upgRes: null,
+            mBet: 100000, mCount: 3, mState: 'idle', mId: null, mOpened: [], mMines: [], mMult: 1.0
+        };
+
+        // --- API ---
+        async function api(endpoint, options = {}) {
             const tg = window.Telegram?.WebApp;
             const initData = tg?.initData || "";
-            
-            const headers = {
-                'Content-Type': 'application/json',
-                'X-Init-Data': initData,
-                ...options.headers
-            };
-            
             try {
-                const res = await fetch(`${API_URL}${endpoint}`, { ...options, headers });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.detail || "Ошибка сервера");
-                return data;
-            } catch (error) {
-                console.error("API Error:", error);
-                throw error;
-            }
-        };
-
-        // =====================================================================
-        // 2. ГЛОБАЛЬНЫЙ СТЕЙТ
-        // =====================================================================
-        function useStore() {
-            const [user, setUser] = useState({ 
-                id: null, balance: 0, username: '...', rank: 'Загрузка...', rank_lvl: 1, is_vip: false 
-            });
-            const [loading, setLoading] = useState(true);
-            const [error, setError] = useState(null);
-            
-            const loadUser = async () => {
-                try {
-                    setLoading(true);
-                    const data = await apiFetch('/api/me');
-                    setUser({
-                        id: data.id,
-                        balance: data.balance,
-                        username: data.username || 'Player',
-                        rank: data.rank_name,
-                        rank_lvl: data.rank_lvl,
-                        is_vip: data.is_vip
-                    });
-                } catch (e) {
-                    setError(e.message);
-                } finally {
-                    setLoading(false);
-                }
-            };
-
-            return { user, setUser, loading, error, loadUser };
+                const res = await fetch(`${API_URL}${endpoint}`, {
+                    ...options,
+                    headers: { 'Content-Type': 'application/json', 'X-Init-Data': initData, ...options.headers }
+                });
+                if (!res.ok) { const err = await res.json(); throw new Error(err.detail || "Ошибка сервера"); }
+                return await res.json();
+            } catch(e) { throw e; }
         }
 
-        // =====================================================================
-        // 3. UI КОМПОНЕНТЫ (TOP BAR & BOTTOM DOCK)
-        // =====================================================================
-        const TopBar = ({ user }) => (
-            <header className="fixed top-0 left-0 right-0 h-[60px] bg-canvas/90 backdrop-blur-xl border-b border-white/[0.04] flex items-center justify-between px-4 z-50">
-                <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-surface2 border border-white/10 flex items-center justify-center text-sm font-bold">
-                        {user.username.charAt(0).toUpperCase()}
+        // --- ИНИЦИАЛИЗАЦИЯ ---
+        async function init() {
+            try {
+                const tg = window.Telegram?.WebApp;
+                if (tg) { tg.ready(); tg.expand(); tg.setHeaderColor('#090B0E'); }
+                
+                const data = await api('/api/me');
+                S.user = { username: data.username || 'Player', balance: data.balance, rank: data.rank_name, is_vip: data.is_vip };
+            } catch(e) {
+                console.warn("Ошибка API, включаем демо-режим", e);
+                S.user = { username: 'DemoPlayer', balance: 1425000, rank: 'Лудоман', is_vip: true };
+            } finally {
+                S.loading = false;
+                render();
+            }
+        }
+
+        // --- РЕНДЕР ---
+        function render() {
+            const app = document.getElementById('app');
+            if (S.loading) { app.innerHTML = '<div class="loader"></div>'; return; }
+
+            let content = '';
+            if (S.tab === 'upgrader') content = renderUpg();
+            if (S.tab === 'mines') content = renderMines();
+            if (S.tab === 'bonus') content = renderBonus();
+            if (S.tab === 'donate') content = renderDonate();
+            if (S.tab === 'leaders') content = renderLeaders();
+
+            app.innerHTML = `
+                <header class="header">
+                    <div class="user-info">
+                        <div class="avatar">${S.user.username.charAt(0).toUpperCase()}</div>
+                        <div>
+                            <div style="font-size:13px;font-weight:600;">@${S.user.username}</div>
+                            <div style="font-size:10px;color:var(--text-sec);">${S.user.is_vip ? '👑 ' : ''}${S.user.rank}</div>
+                        </div>
                     </div>
-                    <div className="flex flex-col">
-                        <span className="text-[13px] font-semibold leading-tight">@{user.username}</span>
-                        <span className="text-[10px] text-textSec font-medium tracking-wide flex items-center gap-1">
-                            {user.is_vip && <Crown size={10} className="text-gold" />}
-                            {user.rank}
-                        </span>
+                    <div class="balance-pill">
+                        <span class="balance-text">${Math.floor(S.user.balance).toLocaleString()}</span>
+                        <div style="width:24px;height:24px;border-radius:50%;background:var(--brand);color:black;display:flex;align-items:center;justify-content:center;font-weight:bold;">+</div>
+                    </div>
+                </header>
+                <main class="main">${content}</main>
+                <div class="dock">
+                    ${['upgrader','mines','bonus','donate','leaders'].map(t => `
+                        <button class="dock-btn ${S.tab === t ? 'active' : ''}" onclick="switchTab('${t}')">
+                            <span class="icon">${getIcon(t)}</span>
+                            ${t.charAt(0).toUpperCase() + t.slice(1)}
+                        </button>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function getIcon(name) {
+            const i = {
+                upgrader: '🎯', mines: '💣', bonus: '🎁', donate: '💎', leaders: '🏆'
+            };
+            return i[name] || '🎮';
+        }
+
+        window.switchTab = (t) => { S.tab = t; render(); };
+
+        // --- UPGRADER ---
+        function renderUpg() {
+            const chance = Math.min(95, Math.max(5, 90 / S.upgMult));
+            return `
+                <div class="circle-container">
+                    <svg class="circle-svg" viewBox="0 0 240 240">
+                        <circle cx="120" cy="120" r="100" fill="none" stroke="#181D27" stroke-width="16" />
+                        <circle cx="120" cy="120" r="100" fill="none" stroke="${S.upgRes === 'lose' ? '#EF4444' : '#10B981'}" stroke-width="16" stroke-dasharray="${(chance / 100) * 628.3} 628.3" />
+                    </svg>
+                    <div class="needle-box" style="transform: rotate(${S.upgRot}deg); ${S.upgSpinning ? '' : 'transition: none;'}">
+                        <div class="needle"></div>
+                    </div>
+                    <div class="circle-center">
+                        <span style="font-size:32px;font-weight:bold;font-family:monospace;">${chance.toFixed(2)}<span style="font-size:20px;color:var(--text-sec);">%</span></span>
+                        <span style="font-size:12px;background:var(--surface2);padding:4px 12px;border-radius:20px;margin-top:4px;">${S.upgMult.toFixed(2)}x</span>
+                        <span style="font-size:14px;color:var(--brand);font-weight:600;margin-top:8px;">+${Math.floor(S.upgBet * S.upgMult).toLocaleString()}</span>
                     </div>
                 </div>
-
-                <div className="flex items-center bg-surface1 border border-white/[0.06] shadow-specular rounded-full h-9 pl-3 pr-1 gap-2">
-                    <span className="font-mono text-[13px] font-semibold tabular-nums text-textMain">
-                        {Math.floor(user.balance).toLocaleString()}
-                    </span>
-                    <div className="w-5 h-5 rounded-full bg-brand/10 flex items-center justify-center">
-                        <div className="w-2.5 h-2.5 rounded-full bg-brand" />
+                <div class="card">
+                    <div class="input-group">
+                        <div style="font-size:16px;">🪙</div>
+                        <input type="number" value="${S.upgBet}" onchange="S.upgBet=Number(this.value);render()">
+                        <div style="display:flex;gap:4px;">
+                            <button class="chip" onclick="S.upgBet=Math.floor(S.user.balance/2);render()">1/2</button>
+                            <button class="chip" onclick="S.upgBet=S.user.balance;render()">MAX</button>
+                        </div>
                     </div>
-                    <button className="w-7 h-7 rounded-full bg-brand hover:bg-brand-hover transition-colors flex items-center justify-center">
-                        <Plus size={16} className="text-canvas" strokeWidth={3} />
+                    <div class="multi-grid">
+                        ${[1.5, 2, 3, 5, 10].map(m => `<button class="chip ${S.upgMult===m?'active':''}" onclick="S.upgMult=${m};render()">x${m}</button>`).join('')}
+                    </div>
+                    <button class="btn btn-primary" ${S.upgSpinning || S.upgBet > S.user.balance ? 'disabled' : ''} onclick="doUpgrade()">
+                        ${S.upgSpinning ? 'КРУТИМ...' : (S.upgRes === 'win' ? 'ВЫИГРЫШ!' : S.upgRes === 'lose' ? 'ПРОИГРЫШ' : 'UPGRADE')}
                     </button>
                 </div>
-            </header>
-        );
-
-        const BottomDock = ({ activeTab, setActiveTab }) => {
-            const tabs = [
-                { id: 'upgrader', icon: Target, label: 'Upgrader' },
-                { id: 'mines', icon: Grid3X3, label: 'Mines' },
-                { id: 'bonus', icon: Gift, label: 'Bonus' },
-                { id: 'donate', icon: Diamond, label: 'Shop' },
-                { id: 'leaders', icon: Trophy, label: 'Top' },
-            ];
-
-            return (
-                <div className="fixed bottom-[calc(12px+env(safe-area-inset-bottom))] left-4 right-4 h-[64px] glass-panel rounded-[20px] flex items-center justify-around px-2 z-50 shadow-2xl">
-                    {tabs.map((tab) => {
-                        const Icon = tab.icon;
-                        const isActive = activeTab === tab.id;
-                        return (
-                            <button
-                                key={tab.id}
-                                onClick={() => setActiveTab(tab.id)}
-                                className={`flex flex-col items-center justify-center w-[60px] h-[52px] rounded-[14px] transition-all duration-150 ${
-                                    isActive ? 'bg-surface3 text-textMain' : 'text-textMuted hover:text-textSec'
-                                }`}
-                            >
-                                <Icon size={20} className={isActive ? 'text-brand' : ''} />
-                                <span className="text-[9px] font-medium mt-1">{tab.label}</span>
-                            </button>
-                        );
-                    })}
-                </div>
-            );
-        };
-
-        // =====================================================================
-        // 4. ЭКРАН: UPGRADER
-        // =====================================================================
-        const UpgraderScreen = ({ user, setUser }) => {
-            const [bet, setBet] = useState(100);
-            const [multiplier, setMultiplier] = useState(2.0);
-            const [isSpinning, setIsSpinning] = useState(false);
-            const [rotation, setRotation] = useState(0);
-            const [result, setResult] = useState(null); // 'win' | 'lose' | null
-
-            const winChance = Math.min(95, Math.max(5, 90 / multiplier));
-
-            const handleUpgrade = async () => {
-                if (isSpinning || bet > user.balance || bet <= 0) return;
-                
-                setIsSpinning(true);
-                setResult(null);
-
-                // Анимация вращения (5 оборотов + случайный угол)
-                const targetRotation = rotation + 1800 + (Math.random() * 360);
-                setRotation(targetRotation);
-
-                try {
-                    const data = await apiFetch('/api/game/upgrade', {
-                        method: 'POST',
-                        body: JSON.stringify({ bet: Number(bet), multiplier: Number(multiplier) })
-                    });
-
-                    // Ждем окончания анимации (2 секунды)
-                    setTimeout(() => {
-                        setIsSpinning(false);
-                        setResult(data.win ? 'win' : 'lose');
-                        setUser(prev => ({ ...prev, balance: data.new_balance }));
-                        
-                        setTimeout(() => setResult(null), 2000);
-                    }, 2000);
-
-                } catch (e) {
-                    setIsSpinning(false);
-                    alert(e.message);
-                }
-            };
-
-            return (
-                <div className="flex flex-col px-4 pt-4 pb-4 h-full min-h-[calc(100vh-140px)] justify-center">
-                    
-                    {/* Визуальный фокус (Круг) */}
-                    <div className="relative flex items-center justify-center h-[280px] w-full mb-6">
-                        <svg width="240" height="240" viewBox="0 0 240 240" className="transform -rotate-90 absolute">
-                            <circle cx="120" cy="120" r="100" fill="none" stroke="#181D27" strokeWidth="16" />
-                            <circle 
-                                cx="120" cy="120" r="100" fill="none" 
-                                stroke={result === 'lose' ? '#EF4444' : '#10B981'} 
-                                strokeWidth="16" 
-                                strokeDasharray={`${(winChance / 100) * 628.3} 628.3`}
-                                className="transition-all duration-500 ease-out"
-                                style={{ filter: `drop-shadow(0 0 8px ${result === 'lose' ? 'rgba(239,68,68,0.2)' : 'rgba(16,185,129,0.2)'})` }}
-                            />
-                        </svg>
-
-                        <div 
-                            className="absolute w-[240px] h-[240px]"
-                            style={{ 
-                                transform: `rotate(${rotation}deg)`,
-                                transition: isSpinning ? 'transform 2s cubic-bezier(0.1, 0.8, 0.2, 1)' : 'none'
-                            }}
-                        >
-                            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-1.5 h-6 bg-white rounded-full shadow-[0_0_10px_white]" />
-                        </div>
-
-                        <div className="absolute flex flex-col items-center justify-center bg-surface1 w-[160px] h-[160px] rounded-full border border-white/5 shadow-specular z-10">
-                            <span className="text-[36px] font-bold tabular-nums tracking-tighter">
-                                {winChance.toFixed(2)}<span className="text-[20px] text-textSec">%</span>
-                            </span>
-                            <span className="text-[12px] text-textSec bg-surface2 px-3 py-1 rounded-full mt-1 border border-white/5 font-semibold">
-                                {multiplier.toFixed(2)}x
-                            </span>
-                            <span className="text-[14px] text-brand font-semibold mt-2 tabular-nums">
-                                +{Math.floor(bet * multiplier).toLocaleString()}
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Панель управления */}
-                    <div className="bg-surface1 border border-white/[0.06] rounded-[20px] p-4 shadow-specular flex flex-col gap-4">
-                        
-                        <div className="flex items-center justify-between bg-surface2 rounded-[14px] p-2 border border-white/[0.04]">
-                            <div className="flex items-center pl-2">
-                                <Coins size={16} className="text-gold mr-2" />
-                                <input 
-                                    type="number" 
-                                    value={bet} 
-                                    onChange={(e) => setBet(Number(e.target.value))}
-                                    className="bg-transparent border-none outline-none text-[16px] font-semibold w-24 tabular-nums text-textMain"
-                                />
-                            </div>
-                            <div className="flex gap-1">
-                                {['1/2', '2X', 'MAX'].map(chip => (
-                                    <button 
-                                        key={chip} 
-                                        onClick={() => {
-                                            if (chip === '1/2') setBet(Math.floor(user.balance / 2));
-                                            if (chip === '2X') setBet(bet * 2);
-                                            if (chip === 'MAX') setBet(Math.floor(user.balance));
-                                        }} 
-                                        className="px-2.5 py-1.5 text-[11px] font-bold text-textSec bg-surface3 rounded-lg hover:bg-white/10 transition active:scale-95"
-                                    >
-                                        {chip}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-                        <div className="flex gap-2 justify-between">
-                            {[1.5, 2, 3, 5, 10].map(m => (
-                                <button 
-                                    key={m}
-                                    onClick={() => setMultiplier(m)}
-                                    className={`flex-1 py-2.5 rounded-xl text-[13px] font-bold tabular-nums transition-all border ${
-                                        multiplier === m 
-                                            ? 'bg-brand/10 border-brand/30 text-brand shadow-glow-brand' 
-                                            : 'bg-surface2 border-transparent text-textSec hover:bg-surface3'
-                                    }`}
-                                >
-                                    x{m.toFixed(1)}
-                                </button>
-                            ))}
-                        </div>
-
-                        <button 
-                            onClick={handleUpgrade}
-                            disabled={isSpinning || bet > user.balance || bet <= 0}
-                            className={`w-full h-[54px] text-canvas font-bold text-[16px] rounded-[16px] transition-all flex items-center justify-center ${
-                                isSpinning 
-                                    ? 'bg-surface3 text-textSec cursor-not-allowed' 
-                                    : 'bg-brand hover:bg-brand-hover active:scale-[0.98] shadow-glow-brand'
-                            }`}
-                        >
-                            {isSpinning ? (
-                                <span className="flex items-center gap-2">
-                                    <Loader2 size={20} className="animate-spin" /> КРУТИМ...
-                                </span>
-                            ) : (
-                                result === 'win' ? 'ВЫИГРЫШ!' : result === 'lose' ? 'ПРОИГРЫШ' : 'UPGRADE'
-                            )}
-                        </button>
-                    </div>
-                </div>
-            );
-        };
-
-        // =====================================================================
-        // 5. ЭКРАН: MINES 5x5
-        // =====================================================================
-        const MinesScreen = ({ user, setUser }) => {
-            const [bet, setBet] = useState(100);
-            const [minesCount, setMinesCount] = useState(3);
-            const [gameState, setGameState] = useState('idle'); // idle, playing, boom, cashout
-            const [gameId, setGameId] = useState(null);
-            const [openedTiles, setOpenedTiles] = useState([]);
-            const [minesPositions, setMinesPositions] = useState([]);
-            const [currentMult, setCurrentMult] = useState(1.0);
-
-            const startGame = async () => {
-                if (bet > user.balance || bet <= 0) return alert("Недостаточно средств");
-                
-                try {
-                    const data = await apiFetch('/api/game/mines/start', {
-                        method: 'POST',
-                        body: JSON.stringify({ bet: Number(bet), mines_count: Number(minesCount) })
-                    });
-                    setGameId(data.game_id);
-                    setUser(prev => ({ ...prev, balance: data.new_balance }));
-                    setOpenedTiles([]);
-                    setMinesPositions([]);
-                    setCurrentMult(1.0);
-                    setGameState('playing');
-                } catch (e) {
-                    alert(e.message);
-                }
-            };
-
-            const clickTile = async (index) => {
-                if (gameState !== 'playing' || openedTiles.includes(index)) return;
-                
-                try {
-                    const data = await apiFetch('/api/game/mines/click', {
-                        method: 'POST',
-                        body: JSON.stringify({ game_id: gameId, tile_index: index })
-                    });
-
-                    if (data.status === 'boom') {
-                        setMinesPositions(data.mines);
-                        setGameState('boom');
-                    } else {
-                        setOpenedTiles(data.opened);
-                        setCurrentMult(data.current_multiplier);
-                    }
-                } catch (e) {
-                    alert(e.message);
-                }
-            };
-
-            const cashout = async () => {
-                try {
-                    const data = await apiFetch('/api/game/mines/cashout', {
-                        method: 'POST',
-                        body: JSON.stringify({ game_id: gameId })
-                    });
-                    setUser(prev => ({ ...prev, balance: data.new_balance }));
-                    setGameState('cashout');
-                } catch (e) {
-                    alert(e.message);
-                }
-            };
-
-            const resetGame = () => {
-                setGameState('idle');
-                setOpenedTiles([]);
-                setMinesPositions([]);
-                setCurrentMult(1.0);
-            };
-
-            return (
-                <div className="flex flex-col px-4 pt-4 pb-4 h-full min-h-[calc(100vh-140px)]">
-                    
-                    {/* Верхняя панель статуса */}
-                    <div className="flex justify-between items-center bg-surface1 border border-white/[0.06] rounded-2xl p-3 mb-4 shadow-specular">
-                        <div className="flex flex-col">
-                            <span className="text-[10px] text-textSec uppercase tracking-wider font-semibold">Множитель</span>
-                            <span className="text-[18px] font-bold text-brand tabular-nums">{currentMult.toFixed(2)}x</span>
-                        </div>
-                        <div className="w-[1px] h-8 bg-white/10" />
-                        <div className="flex flex-col">
-                            <span className="text-[10px] text-textSec uppercase tracking-wider font-semibold">Мин</span>
-                            <span className="text-[18px] font-bold text-danger tabular-nums">{minesCount}</span>
-                        </div>
-                        <div className="w-[1px] h-8 bg-white/10" />
-                        <div className="flex flex-col items-end">
-                            <span className="text-[10px] text-textSec uppercase tracking-wider font-semibold">Выигрыш</span>
-                            <span className="text-[18px] font-bold text-textMain tabular-nums">
-                                {Math.floor(bet * currentMult).toLocaleString()}
-                            </span>
-                        </div>
-                    </div>
-
-                    {/* Сетка 5х5 */}
-                    <div className="grid grid-cols-5 gap-2 mb-6">
-                        {Array.from({ length: 25 }).map((_, i) => {
-                            const isOpened = openedTiles.includes(i);
-                            const isMine = gameState === 'boom' && minesPositions.includes(i);
-                            
-                            return (
-                                <button
-                                    key={i}
-                                    onClick={() => clickTile(i)}
-                                    disabled={gameState !== 'playing' || isOpened}
-                                    className={`aspect-square rounded-[12px] flex items-center justify-center transition-all duration-150 border ${
-                                        isMine 
-                                            ? 'bg-danger/20 border-danger/40 shadow-glow-danger' 
-                                            : isOpened
-                                                ? 'bg-brand/10 border-brand/30'
-                                                : 'bg-surface2 border-white/5 hover:bg-surface3 shadow-specular active:scale-95'
-                                    }`}
-                                >
-                                    {isMine && <Bomb size={24} className="text-danger" />}
-                                    {isOpened && <Gem size={24} className="text-brand" />}
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    {/* Панель управления */}
-                    <div className="mt-auto bg-surface1 border border-white/[0.06] rounded-[20px] p-4 shadow-specular flex flex-col gap-4">
-                        {(gameState === 'idle' || gameState === 'boom' || gameState === 'cashout') ? (
-                            <>
-                                <div className="flex items-center justify-between bg-surface2 rounded-[14px] p-2 border border-white/[0.04]">
-                                    <div className="flex items-center pl-2">
-                                        <Coins size={16} className="text-gold mr-2" />
-                                        <input 
-                                            type="number" 
-                                            value={bet} 
-                                            onChange={(e) => setBet(Number(e.target.value))}
-                                            className="bg-transparent border-none outline-none text-[16px] font-semibold w-24 tabular-nums text-textMain"
-                                        />
-                                    </div>
-                                    <div className="flex gap-1">
-                                        {[3, 5, 10].map(m => (
-                                            <button 
-                                                key={m}
-                                                onClick={() => setMinesCount(m)}
-                                                className={`px-2 py-1 text-[11px] font-bold rounded-lg transition ${
-                                                    minesCount === m ? 'bg-danger/20 text-danger' : 'bg-surface3 text-textSec'
-                                                }`}
-                                            >
-                                                {m} мин
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <button 
-                                    onClick={gameState === 'idle' ? startGame : resetGame}
-                                    className="w-full h-[54px] bg-brand hover:bg-brand-hover text-canvas font-bold text-[16px] rounded-[16px] transition-all active:scale-[0.98] shadow-glow-brand"
-                                >
-                                    {gameState === 'idle' ? 'НАЧАТЬ ИГРУ' : 'ИГРАТЬ СНОВА'}
-                                </button>
-                            </>
-                        ) : (
-                            <button 
-                                onClick={cashout}
-                                className="w-full h-[54px] bg-brand text-canvas font-bold text-[16px] rounded-[16px] transition-all active:scale-[0.98] shadow-glow-brand btn-pulse flex items-center justify-center gap-2"
-                            >
-                                <HandCoins size={20} />
-                                ЗАБРАТЬ {Math.floor(bet * currentMult).toLocaleString()}
-                            </button>
-                        )}
-                    </div>
-                </div>
-            );
-        };
-
-        // =====================================================================
-        // 6. ЭКРАН: ПРОФИЛЬ
-        // =====================================================================
-        const ProfileScreen = ({ user }) => (
-            <div className="flex flex-col px-4 pt-6 pb-4 h-full">
-                <div className="flex flex-col items-center mb-8">
-                    <div className="w-20 h-20 rounded-full bg-surface2 border-2 border-brand/30 flex items-center justify-center text-3xl font-bold mb-3 shadow-glow-brand">
-                        {user.username.charAt(0).toUpperCase()}
-                    </div>
-                    <h2 className="text-xl font-bold">@{user.username}</h2>
-                    <span className="text-[12px] text-textSec mt-1 bg-surface1 px-3 py-1 rounded-full border border-white/5">
-                        {user.rank} (LVL {user.rank_lvl})
-                    </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 mb-6">
-                    <div className="bg-surface1 border border-white/5 rounded-2xl p-4 flex flex-col items-center justify-center shadow-specular">
-                        <Coins size={24} className="text-gold mb-2" />
-                        <span className="text-[10px] text-textSec uppercase">Баланс</span>
-                        <span className="text-lg font-bold tabular-nums">{Math.floor(user.balance).toLocaleString()}</span>
-                    </div>
-                    <div className="bg-surface1 border border-white/5 rounded-2xl p-4 flex flex-col items-center justify-center shadow-specular">
-                        <Star size={24} className="text-indigo mb-2" />
-                        <span className="text-[10px] text-textSec uppercase">VIP Статус</span>
-                        <span className="text-lg font-bold">{user.is_vip ? 'Активен' : 'Нет'}</span>
-                    </div>
-                </div>
-            </div>
-        );
-
-        // =====================================================================
-        // 7. ЭКРАН: ЛИДЕРБОРД
-        // =====================================================================
-        const LeadersScreen = ({ user }) => {
-            const [leaders, setLeaders] = useState([]);
-            const [loading, setLoading] = useState(true);
-
-            useEffect(() => {
-                apiFetch('/api/leaderboard')
-                    .then(data => setLeaders(data))
-                    .catch(console.error)
-                    .finally(() => setLoading(false));
-            }, []);
-
-            if (loading) return <div className="flex justify-center pt-10"><Loader2 className="animate-spin text-brand" /></div>;
-
-            return (
-                <div className="flex flex-col px-4 pt-2 pb-4 h-full">
-                    {/* Топ-3 Подиум */}
-                    <div className="flex justify-center items-end gap-2 mb-6 mt-4">
-                        {/* 2 место */}
-                        {leaders[1] && (
-                            <div className="flex flex-col items-center">
-                                <div className="w-12 h-12 rounded-full bg-surface2 border-2 border-[#94A3B8] flex items-center justify-center text-lg font-bold mb-2">
-                                    {leaders[1].username.charAt(0).toUpperCase()}
-                                </div>
-                                <div className="w-20 h-24 bg-surface1 border border-white/5 rounded-t-xl flex flex-col items-center justify-end pb-2">
-                                    <span className="text-[10px] text-textSec">2nd</span>
-                                    <span className="text-[12px] font-bold text-[#94A3B8] tabular-nums">{Math.floor(leaders[1].balance).toLocaleString()}</span>
-                                </div>
-                            </div>
-                        )}
-                        {/* 1 место */}
-                        {leaders[0] && (
-                            <div className="flex flex-col items-center">
-                                <Crown size={24} className="text-gold mb-1" />
-                                <div className="w-16 h-16 rounded-full bg-surface2 border-2 border-gold flex items-center justify-center text-2xl font-bold mb-2 shadow-[0_0_15px_rgba(245,158,11,0.3)]">
-                                    {leaders[0].username.charAt(0).toUpperCase()}
-                                </div>
-                                <div className="w-24 h-32 bg-surface1 border border-gold/30 rounded-t-xl flex flex-col items-center justify-end pb-2 shadow-[inset_0_0_20px_rgba(245,158,11,0.1)]">
-                                    <span className="text-[10px] text-gold font-bold">1st</span>
-                                    <span className="text-[14px] font-bold text-gold tabular-nums">{Math.floor(leaders[0].balance).toLocaleString()}</span>
-                                </div>
-                            </div>
-                        )}
-                        {/* 3 место */}
-                        {leaders[2] && (
-                            <div className="flex flex-col items-center">
-                                <div className="w-12 h-12 rounded-full bg-surface2 border-2 border-[#B45309] flex items-center justify-center text-lg font-bold mb-2">
-                                    {leaders[2].username.charAt(0).toUpperCase()}
-                                </div>
-                                <div className="w-20 h-20 bg-surface1 border border-white/5 rounded-t-xl flex flex-col items-center justify-end pb-2">
-                                    <span className="text-[10px] text-textSec">3rd</span>
-                                    <span className="text-[12px] font-bold text-[#B45309] tabular-nums">{Math.floor(leaders[2].balance).toLocaleString()}</span>
-                                </div>
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Список остальных */}
-                    <div className="bg-surface1 border border-white/[0.06] rounded-2xl overflow-hidden shadow-specular">
-                        {leaders.slice(3, 50).map((l, i) => (
-                            <div key={i} className={`flex items-center justify-between p-3 border-b border-white/[0.04] ${l.id === user.id ? 'bg-brand/10' : ''}`}>
-                                <div className="flex items-center gap-3">
-                                    <span className="text-[12px] text-textMuted w-4 font-mono">{i + 4}</span>
-                                    <span className="text-[13px] font-medium">{l.username}</span>
-                                </div>
-                                <span className="text-[13px] font-bold tabular-nums text-brand">{Math.floor(l.balance).toLocaleString()}</span>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            );
-        };
-
-        // =====================================================================
-        // 8. ЭКРАН: ДОНАТ
-        // =====================================================================
-        const DonateScreen = () => {
-            const items = [
-                { id: 'vip', title: 'VIP Статус', desc: 'Шанс x1.2 и бонусы навсегда', price: 500, icon: Crown, color: 'text-gold' },
-                { id: 'premium', title: 'Premium', desc: 'Эксклюзивные игры на 7 дней', price: 50, icon: Star, color: 'text-indigo' },
-                { id: 'coins', title: '10,000 Монет', desc: 'Мгновенное пополнение', price: 100, icon: Coins, color: 'text-brand' },
-            ];
-
-            return (
-                <div className="flex flex-col px-4 pt-4 pb-4 h-full">
-                    <div className="text-center mb-6">
-                        <h2 className="text-xl font-bold">Магазин</h2>
-                        <p className="text-[12px] text-textSec mt-1">Покупка происходит через Telegram Stars ⭐</p>
-                    </div>
-
-                    <div className="flex flex-col gap-3">
-                        {items.map(item => {
-                            const Icon = item.icon;
-                            return (
-                                <div key={item.id} className="bg-surface1 border border-white/[0.06] rounded-[20px] p-4 flex items-center justify-between shadow-specular">
-                                    <div className="flex items-center gap-4">
-                                        <div className={`w-12 h-12 rounded-full bg-surface2 flex items-center justify-center ${item.color}`}>
-                                            <Icon size={24} />
-                                        </div>
-                                        <div>
-                                            <div className="text-[15px] font-bold">{item.title}</div>
-                                            <div className="text-[11px] text-textSec">{item.desc}</div>
-                                        </div>
-                                    </div>
-                                    <button 
-                                        onClick={() => {
-                                            window.Telegram.WebApp.openTelegramLink(`https://t.me/твой_бот_ник?start=buy_${item.id}`);
-                                            window.Telegram.WebApp.close();
-                                        }}
-                                        className="bg-surface3 hover:bg-white/10 px-4 py-2 rounded-xl text-[13px] font-bold transition active:scale-95 flex items-center gap-1"
-                                    >
-                                        {item.price} <span className="text-gold">⭐</span>
-                                    </button>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
-            );
-        };
-
-        // =====================================================================
-        // 9. ЭКРАН: БОНУС
-        // =====================================================================
-        const BonusScreen = ({ user, setUser }) => {
-            const [loading, setLoading] = useState(false);
-            const [msg, setMsg] = useState(null);
-
-            const claimBonus = async () => {
-                setLoading(true); setMsg(null);
-                try {
-                    const data = await apiFetch('/api/bonus', { method: 'POST' });
-                    setUser(prev => ({ ...prev, balance: data.new_balance }));
-                    setMsg({ type: 'success', text: `Вы получили ${data.amount} монет!` });
-                } catch (e) {
-                    setMsg({ type: 'error', text: e.message });
-                } finally {
-                    setLoading(false);
-                }
-            };
-
-            const spinRoulette = async () => {
-                setLoading(true); setMsg(null);
-                try {
-                    const data = await apiFetch('/api/game/roulette', { method: 'POST' });
-                    setUser(prev => ({ ...prev, balance: data.new_balance }));
-                    setMsg({ type: 'success', text: `Рулетка выдала ${data.amount} монет!` });
-                } catch (e) {
-                    setMsg({ type: 'error', text: e.message });
-                } finally {
-                    setLoading(false);
-                }
-            };
-
-            return (
-                <div className="flex flex-col px-4 pt-6 pb-4 h-full">
-                    <div className="text-center mb-8">
-                        <h2 className="text-2xl font-bold mb-2">Награды</h2>
-                        <p className="text-[13px] text-textSec">Забирай бонусы каждый час</p>
-                    </div>
-
-                    {msg && (
-                        <div className={`p-3 rounded-xl mb-4 text-center text-[13px] font-medium border flex items-center justify-center gap-2 ${
-                            msg.type === 'success' ? 'bg-brand/10 text-brand border-brand/20' : 'bg-danger/10 text-danger border-danger/20'
-                        }`}>
-                            {msg.type === 'success' ? <CheckCircle2 size={16} /> : <XCircle size={16} />}
-                            {msg.text}
-                        </div>
-                    )}
-
-                    <div className="grid grid-cols-1 gap-4">
-                        {/* Ежечасный бонус */}
-                        <div className="bg-surface1 border border-white/[0.06] rounded-[20px] p-6 flex flex-col items-center shadow-specular relative overflow-hidden">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-brand/5 rounded-bl-full pointer-events-none"></div>
-                            <Gift size={48} className="text-brand mb-3" />
-                            <h3 className="text-lg font-bold mb-1">Ежечасный бонус</h3>
-                            <p className="text-[12px] text-textSec mb-4 text-center">Случайная сумма до 5,000 монет</p>
-                            <button 
-                                onClick={claimBonus}
-                                disabled={loading}
-                                className="w-full h-12 bg-brand text-canvas font-bold rounded-xl active:scale-95 transition hover:bg-brand-hover disabled:opacity-50 flex items-center justify-center"
-                            >
-                                {loading ? <Loader2 size={20} className="animate-spin" /> : 'ЗАБРАТЬ БОНУС'}
-                            </button>
-                        </div>
-
-                        {/* Ежедневная рулетка */}
-                        <div className="bg-surface1 border border-white/[0.06] rounded-[20px] p-6 flex flex-col items-center shadow-specular relative overflow-hidden">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-gold/5 rounded-bl-full pointer-events-none"></div>
-                            <Dices size={48} className="text-gold mb-3" />
-                            <h3 className="text-lg font-bold mb-1">Рулетка 24ч</h3>
-                            <p className="text-[12px] text-textSec mb-4 text-center">Крути раз в день и выигрывай до 15,000</p>
-                            <button 
-                                onClick={spinRoulette}
-                                disabled={loading}
-                                className="w-full h-12 bg-gold text-canvas font-bold rounded-xl active:scale-95 transition hover:brightness-110 disabled:opacity-50 flex items-center justify-center"
-                            >
-                                {loading ? <Loader2 size={20} className="animate-spin" /> : 'КРУТИТЬ'}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            );
-        };
-
-        // =====================================================================
-        // 10. ГЛАВНЫЙ КОМПОНЕНТ (APP)
-        // =====================================================================
-        function App() {
-            const { user, setUser, loading, error, loadUser } = useStore();
-            const [activeTab, setActiveTab] = useState('upgrader');
-
-            useEffect(() => {
-                const tg = window.Telegram?.WebApp;
-                if (tg) {
-                    tg.ready();
-                    tg.expand();
-                    tg.setHeaderColor('#090B0E');
-                }
-                loadUser();
-            }, []);
-
-            if (loading) {
-                return (
-                    <div className="min-h-screen bg-canvas flex items-center justify-center">
-                        <div className="loader"></div>
-                    </div>
-                );
-            }
-
-            if (error) {
-                return (
-                    <div className="min-h-screen bg-canvas flex flex-col items-center justify-center p-6 text-center">
-                        <XCircle size={48} className="text-danger mb-4" />
-                        <h2 className="text-xl font-bold mb-2">Ошибка подключения</h2>
-                        <p className="text-textSec text-sm mb-4">{error}</p>
-                        <p className="text-[10px] text-textMuted">Проверьте, что ваш бэкенд на Render запущен и ссылка API_URL верна.</p>
-                    </div>
-                );
-            }
-
-            return (
-                <div className="min-h-[100dvh] bg-canvas text-textMain font-sans flex flex-col relative overflow-hidden">
-                    <TopBar user={user} />
-
-                    <main className="flex-1 pt-[80px] pb-[90px] overflow-y-auto">
-                        {activeTab === 'upgrader' && <UpgraderScreen user={user} setUser={setUser} />}
-                        {activeTab === 'mines' && <MinesScreen user={user} setUser={setUser} />}
-                        {activeTab === 'bonus' && <BonusScreen user={user} setUser={setUser} />}
-                        {activeTab === 'donate' && <DonateScreen />}
-                        {activeTab === 'leaders' && <LeadersScreen user={user} />}
-                        {activeTab === 'profile' && <ProfileScreen user={user} />}
-                    </main>
-
-                    <BottomDock activeTab={activeTab} setActiveTab={setActiveTab} />
-                </div>
-            );
+            `;
         }
 
-        const root = createRoot(document.getElementById('root'));
-        root.render(<App />);
+        window.doUpgrade = async () => {
+            if (S.upgSpinning || S.upgBet > S.user.balance) return;
+            S.upgSpinning = true; S.upgRes = null;
+            S.upgRot += 1800 + Math.random() * 360;
+            render();
+
+            try {
+                const d = await api('/api/game/upgrade', { method: 'POST', body: JSON.stringify({ bet: S.upgBet, multiplier: S.upgMult }) });
+                setTimeout(() => {
+                    S.upgSpinning = false; S.upgRes = d.win ? 'win' : 'lose';
+                    S.user.balance = d.new_balance; render();
+                    setTimeout(() => { S.upgRes = null; render(); }, 2000);
+                }, 2000);
+            } catch(e) { S.upgSpinning = false; render(); alert(e.message); }
+        };
+
+        // --- MINES ---
+        function renderMines() {
+            return `
+                <div style="display:flex;justify-content:space-between;background:var(--surface1);padding:12px;border-radius:16px;margin-bottom:16px;font-size:12px;font-weight:bold;border:1px solid rgba(255,255,255,0.05);">
+                    <span>💣 Мин: <span style="color:var(--danger);">${S.mCount}</span></span>
+                    <span>📈 Множ: <span style="color:var(--brand);">${S.mMult.toFixed(2)}x</span></span>
+                    <span>💰 Выигрыш: ${Math.floor(S.mBet * S.mMult).toLocaleString()}</span>
+                </div>
+                <div class="mines-grid">
+                    ${Array(25).fill('').map((_, i) => {
+                        const isOpened = S.mOpened.includes(i);
+                        const isMine = S.mState === 'boom' && S.mMines.includes(i);
+                        return `<div class="tile ${isMine ? 'boom' : isOpened ? 'safe' : ''}" onclick="clickTile(${i})">${isMine ? '💣' : isOpened ? '💎' : ''}</div>`;
+                    }).join('')}
+                </div>
+                <div class="card" style="margin-top:auto;">
+                    ${(S.mState === 'idle' || S.mState === 'boom') ? `
+                        <div class="input-group">
+                            <div style="font-size:16px;">🪙</div>
+                            <input type="number" value="${S.mBet}" onchange="S.mBet=Number(this.value);render()">
+                            <div style="display:flex;gap:4px;">
+                                ${[3,5,10].map(m => `<button class="chip ${S.mCount===m?'active':''}" onclick="S.mCount=${m};render()">${m} мин</button>`).join('')}
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="${S.mState==='idle'?'startMines()':'resetMines()'}">${S.mState==='idle'?'НАЧАТЬ':'ИГРАТЬ СНОВА'}</button>
+                    ` : `
+                        <button class="btn btn-primary" style="background:var(--brand);" onclick="cashout()">ЗАБРАТЬ ${Math.floor(S.mBet * S.mMult).toLocaleString()}</button>
+                    `}
+                </div>
+            `;
+        }
+
+        window.startMines = async () => {
+            try {
+                const d = await api('/api/game/mines/start', { method: 'POST', body: JSON.stringify({ bet: S.mBet, mines_count: S.mCount }) });
+                S.mId = d.game_id; S.user.balance = d.new_balance;
+                S.mOpened = []; S.mMines = []; S.mMult = 1; S.mState = 'playing'; render();
+            } catch(e) { alert(e.message); }
+        };
+
+        window.clickTile = async (i) => {
+            if (S.mState !== 'playing' || S.mOpened.includes(i)) return;
+            try {
+                const d = await api('/api/game/mines/click', { method: 'POST', body: JSON.stringify({ game_id: S.mId, tile_index: i }) });
+                if (d.status === 'boom') { S.mMines = d.mines; S.mState = 'boom'; }
+                else { S.mOpened = d.opened; S.mMult = d.current_multiplier; }
+                render();
+            } catch(e) { alert(e.message); }
+        };
+
+        window.cashout = async () => {
+            try {
+                const d = await api('/api/game/mines/cashout', { method: 'POST', body: JSON.stringify({ game_id: S.mId }) });
+                S.user.balance = d.new_balance; S.mState = 'idle'; render();
+            } catch(e) { alert(e.message); }
+        };
+
+        window.resetMines = () => { S.mState = 'idle'; S.mOpened = []; S.mMines = []; S.mMult = 1; render(); };
+
+        // --- BONUS ---
+        function renderBonus() {
+            return `
+                <h2 style="text-align:center;margin-bottom:20px;">Награды</h2>
+                <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                    <span style="font-size:32px;">🎁</span>
+                    <h3 style="margin:0;">Ежечасный бонус</h3>
+                    <p style="font-size:12px;color:var(--text-sec);margin:0;">До 50,000 монет</p>
+                    <button class="btn btn-primary" onclick="claim('bonus')">ЗАБРАТЬ</button>
+                </div>
+                <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+                    <span style="font-size:32px;">🎰</span>
+                    <h3 style="margin:0;">Рулетка (24ч)</h3>
+                    <p style="font-size:12px;color:var(--text-sec);margin:0;">До 500,000 монет</p>
+                    <button class="btn" style="background:var(--gold);color:black;" onclick="claim('roulette')">КРУТИТЬ</button>
+                </div>
+            `;
+        }
+
+        window.claim = async (type) => {
+            try {
+                const url = type === 'bonus' ? '/api/bonus' : '/api/game/roulette';
+                const d = await api(url, { method: 'POST' });
+                S.user.balance = d.new_balance; render();
+                alert(`Успех! Вы получили ${d.amount.toLocaleString()} монет.`);
+            } catch(e) { alert(e.message); }
+        };
+
+        // --- DONATE ---
+        function renderDonate() {
+            const items = [
+                { id: 'coins_100k', n: '100,000 монет', p: 100, i: '🪙' },
+                { id: 'coins_500k', n: '500,000 монет', p: 450, i: '🪙' },
+                { id: 'coins_1m', n: '1,000,000 монет', p: 850, i: '🪙' },
+                { id: 'coins_5m', n: '5,000,000 монет', p: 3999, i: '👑' },
+                { id: 'vip_forever', n: 'VIP навсегда', p: 500, i: '💎' },
+                { id: 'premium_week', n: 'Premium 7 дней', p: 50, i: '⭐' }
+            ];
+            return `
+                <h2 style="text-align:center;margin-bottom:20px;">Магазин</h2>
+                ${items.map(it => `
+                    <div class="card" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <span style="font-size:24px;">${it.i}</span>
+                            <span style="font-weight:bold;">${it.n}</span>
+                        </div>
+                        <button class="chip" style="font-size:13px;padding:8px 16px;" onclick="openBuy('${it.id}')">${it.p} ⭐</button>
+                    </div>
+                `).join('')}
+            `;
+        }
+
+        window.openBuy = (item) => {
+            window.Telegram.WebApp.openTelegramLink(`https://t.me/${BOT_NICK}?start=buy_${item}`);
+            window.Telegram.WebApp.close();
+        };
+
+        // --- LEADERS ---
+        async function renderLeaders() {
+            return `<div id="leaders-loading" style="text-align:center;padding-top:40px;">Загрузка...</div><div id="leaders-list"></div>`;
+        }
+
+        // Обновляем лидерборд после рендера
+        const originalRender = render;
+        render = function() {
+            originalRender();
+            if (S.tab === 'leaders') {
+                api('/api/leaderboard').then(data => {
+                    const list = document.getElementById('leaders-list');
+                    if (list) {
+                        list.innerHTML = data.map((l, i) => `
+                            <div class="card" style="display:flex;justify-content:space-between;align-items:center;padding:12px;margin-bottom:8px;">
+                                <div style="display:flex;align-items:center;gap:12px;">
+                                    <span style="font-weight:bold;width:20px;color:${i===0?'var(--gold)':i===1?'#94A3B8':i===2?'#B45309':'var(--text-sec)'};">${i + 1}</span>
+                                    <span style="font-weight:500;font-size:14px;">${l.username}</span>
+                                </div>
+                                <span style="font-weight:bold;color:var(--brand);font-family:monospace;">${Math.floor(l.balance).toLocaleString()}</span>
+                            </div>
+                        `).join('');
+                    }
+                });
+            }
+        };
+
+        // Запуск
+        init();
     </script>
 </body>
 </html>
